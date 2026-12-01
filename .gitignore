@@ -42,3 +42,11 @@ next-env.d.ts
 
 # netlify
 .netlify
+
+.open-next/
+.wrangler/
+.dev.vars*
+test-results/
+playwright-report/
+src/fonts/fontshare/
+!.env.example

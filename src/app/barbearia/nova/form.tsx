@@ -3,10 +3,9 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button, Spinner } from "@/components/Button";
 import { Field } from "@/components/Field";
-import { PrecosEditor } from "@/components/PrecosEditor";
 import { createClient } from "@/lib/supabase/client";
 import {
-  limparSlug, mascaraTelefone, slugify, soDigitos,
+  limparSlug, mascaraTelefone, slugify,
   validarNome, validarSlugFormato, validarTelefone, type Estado,
 } from "@/lib/validate";
 import { criarBarbearia } from "./actions";
@@ -33,7 +32,7 @@ export default function FormBarbearia() {
     const id = ++reqId.current;
     const t = setTimeout(async () => {
       setDisp("checando");
-      const { data, error } = await createClient().rpc("barbearia_publica", { p_slug: slug });
+      const { data, error } = await createClient().rpc("agenda_catalog", { p_slug: slug });
       if (id !== reqId.current) return; // chegou resposta velha
       if (error) return setDisp("falhou");
       setDisp(data && data.length > 0 ? "ocupado" : "livre");
@@ -68,7 +67,7 @@ export default function FormBarbearia() {
     <main className="mx-auto flex w-full max-w-[448px] flex-1 flex-col gap-8 px-4 pb-12 pt-12">
       <div className="flex flex-col gap-2">
         <h1 className="text-h1">Sua barbearia</h1>
-        <p className="text-body text-text-2">Só o básico para começar. Você muda tudo depois.</p>
+        <p className="text-body text-text-2">Crie o link que seus clientes vão usar para agendar.</p>
       </div>
 
       <form action={action} noValidate className="flex flex-col gap-6">
@@ -77,22 +76,14 @@ export default function FormBarbearia() {
 
         <Field id="slug" name="slug" label="Endereço do seu link" placeholder="barbearia-do-ze" autoCapitalize="none"
           autoCorrect="off" spellCheck={false} value={slug} estado={vSlug}
-          prefixo="navaja.app/b/"
+          prefixo="/b/"
           sufixo={disp === "checando" && formatoSlug.nivel === "ok" ? <Spinner /> : undefined}
-          ajuda={slug ? `Seu QR vai abrir navaja.app/b/${slug}/nevou` : "Criamos a partir do nome. Você pode editar."}
+          ajuda={slug ? `Seu link de agendamento termina em /b/${slug}` : "Criamos a partir do nome. Você pode editar."}
           onChange={(v) => { setSlugManual(true); setDisp("idle"); setSlug(limparSlug(v)); }} />
 
         <Field id="whatsapp" name="whatsapp" label="Seu WhatsApp" type="tel" inputMode="tel" autoComplete="tel-national"
           placeholder="(17) 99999-8888" value={wpp} onChange={(v) => setWpp(mascaraTelefone(v))} estado={vWpp}
-          ajuda={'É para onde o cliente manda "Quero esse!".'} />
-        <input type="hidden" name="whatsapp" value={soDigitos(wpp)} />
-
-<div className="flex flex-col gap-2">
-          <h2 className="text-h4">Preço dos cortes <span className="font-normal text-text-off">(opcional)</span></h2>
-          <p className="text-caption text-text-2">Aparecem para o cliente na simulação. Você muda quando quiser em &quot;Preços&quot;.</p>
-          <div className="mt-2"><PrecosEditor /></div>
-        </div>
-
+          ajuda={'Os clientes podem falar com a barbearia por esse número.'} />
         {state.erro && (
           <p role="alert" className="rounded-sm border border-error-line bg-error-bg p-4 text-body-sm text-error">{state.erro}</p>
         )}

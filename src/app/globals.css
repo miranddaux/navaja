@@ -35,7 +35,7 @@
   --radius-lg: 16px;
 
   --font-sans: var(--font-cabinet), system-ui, sans-serif;
-  --font-display: var(--font-display), "Arial Narrow", sans-serif;
+  --font-display: "Big Shoulders Variable", "Arial Narrow", sans-serif;
 }
 
 /* Escala tipográfica do Figma (Cabinet Grotesk) */
@@ -74,3 +74,10 @@ input, textarea, select { font: inherit; }
   * { transition: none !important; animation: none !important; }
 }
 
+
+@layer components {
+  .agenda-page { @apply mx-auto flex w-full flex-col gap-6 px-4 py-8; }
+  .agenda-card { @apply flex flex-col gap-2 rounded-lg border border-line bg-surface-1 p-4; }
+  .agenda-label { @apply flex flex-col gap-2 text-card text-text-2; }
+  .agenda-input { @apply min-h-12 min-w-0 rounded-sm border border-line bg-surface px-4 text-body text-text focus:border-brand; color-scheme: dark; }
+}

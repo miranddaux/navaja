@@ -9,13 +9,9 @@ export async function AppChrome({ children }: { children: ReactNode }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: dono } = await supabase.rpc("eh_dono");
-
   const itens: NavItem[] = [
-    { href: "/fim-de-ano", label: "Estilos", icone: "estilos" },
-    { href: "/precos", label: "Preços", icone: "precos" },
-    { href: "/painel", label: "Painel", icone: "painel" },
-    ...(dono ? [{ href: "/dono", label: "Dono", icone: "dono" } as NavItem] : []),
+    { href: "/agenda", label: "Agenda", icone: "painel" },
+    { href: "/configuracao", label: "Serviços e expediente", icone: "precos" },
   ];
 
   return (

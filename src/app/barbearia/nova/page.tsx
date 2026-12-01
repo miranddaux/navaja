@@ -18,7 +18,8 @@ async function Conteudo() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   // Quem já tem barbearia não precisa cadastrar de novo.
-  const { data } = await supabase.from("barbershops").select("id").maybeSingle();
-  if (data) redirect("/fim-de-ano");
+  const { data, error } = await supabase.from("barbershops").select("id").eq("owner_id", user.id).maybeSingle();
+  if (error) throw new Error("Falha ao consultar barbearia");
+  if (data) redirect("/agenda");
   return <FormBarbearia />;
 }
