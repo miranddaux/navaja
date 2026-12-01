@@ -7,9 +7,9 @@ import { Field } from "@/components/Field";
 import { createClient } from "@/lib/supabase/client";
 import { validarEmail } from "@/lib/validate";
 
-// Foto de fundo (public/hero.jpg). Se o arquivo não existir, aparece só o degradê de marca.
+// Fundo da tela de acesso com o degradê de marca.
 const FUNDO =
-  "linear-gradient(180deg, rgba(10,10,10,0) 35%, #0a0a0a 78%), url(/hero.jpg), radial-gradient(120% 60% at 50% 0%, rgba(196,137,74,0.18), transparent 70%)";
+  "linear-gradient(180deg, rgba(10,10,10,0) 35%, #0a0a0a 78%), radial-gradient(120% 60% at 50% 0%, rgba(196,137,74,0.18), transparent 70%)";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -58,7 +58,7 @@ export default function LoginPage() {
       setErro("Código incorreto ou vencido. Confira os 6 números ou peça um novo.");
       return;
     }
-    router.replace("/fim-de-ano");
+    router.replace("/agenda");
     router.refresh();
   }
 
@@ -113,7 +113,7 @@ export default function LoginPage() {
       )}
 
       <p className="text-center text-caption text-text-off">
-        Ao continuar, você concorda com os Termos de Uso e Política de Privacidade da Navaja.
+        Seu e-mail é usado para acessar a agenda da sua barbearia.
       </p>
     </main>
   );

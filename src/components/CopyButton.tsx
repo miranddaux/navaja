@@ -11,7 +11,7 @@ export function CopyButton({ texto, rotulo = "Copiar link", className = "" }: { 
 
   async function copiar() {
     try {
-      await navigator.clipboard.writeText(texto);
+      await navigator.clipboard.writeText(texto.startsWith("/") ? new URL(texto, window.location.origin).href : texto);
       setCopiado(true);
       toast("Link copiado!");
       setTimeout(() => setCopiado(false), 2000);
