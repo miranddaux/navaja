@@ -1,35 +1,49 @@
-import { after, before, test } from 'node:test';
-import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
-import net from 'node:net';
-import EmbeddedPostgres from 'embedded-postgres';
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { mkdtemp, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import net from "node:net";
+import EmbeddedPostgres from "embedded-postgres";
 
-const owner = randomUUID(), stranger = randomUUID();
+const owner = randomUUID(),
+  stranger = randomUUID();
 let cluster, db, anon, barber, other, shop, service, date, start, second;
 const guests = [];
 async function connect(role, uid) {
   const client = cluster.getPgClient();
   await client.connect();
   guests.push(client);
-  if (role) await client.query('set role ' + role);
+  if (role) await client.query("set role " + role);
   if (uid) await client.query("select set_config('request.jwt.claim.sub',$1,false)", [uid]);
   return client;
 }
-async function book(client, at, token = randomUUID(), id = service, slug = 'piloto') {
-  await client.query('select agenda_book($1,$2,$3,$4,$5,$6)', [slug,id,at,'Cliente Teste','5517999999999',token]);
+async function book(client, at, token = randomUUID(), id = service, slug = "piloto") {
+  await client.query("select agenda_book($1,$2,$3,$4,$5,$6)", [
+    slug,
+    id,
+    at,
+    "Cliente Teste",
+    "5517999999999",
+    token,
+  ]);
   return token;
 }
 before(async () => {
   const socket = net.createServer();
-  await new Promise(resolve => socket.listen(0, '127.0.0.1', resolve));
+  await new Promise((resolve) => socket.listen(0, "127.0.0.1", resolve));
   const port = socket.address().port;
-  await new Promise(resolve => socket.close(resolve));
-  cluster = new EmbeddedPostgres({ databaseDir: await mkdtemp(path.join(tmpdir(),'navaja-pg-')), port,
-    password: randomUUID(), persistent: false, autoRehydrateSymlinks: true,
-    postgresFlags: ['-c', 'listen_addresses=127.0.0.1'], onLog() {} });
+  await new Promise((resolve) => socket.close(resolve));
+  cluster = new EmbeddedPostgres({
+    databaseDir: await mkdtemp(path.join(tmpdir(), "navaja-pg-")),
+    port,
+    password: randomUUID(),
+    persistent: false,
+    autoRehydrateSymlinks: true,
+    postgresFlags: ["-c", "listen_addresses=127.0.0.1"],
+    onLog() {},
+  });
   await cluster.initialise();
   await cluster.start();
   db = await connect();
@@ -41,70 +55,159 @@ before(async () => {
     grant usage on schema auth to authenticated, anon;
     alter default privileges in schema public grant all on tables to anon, authenticated;
     alter default privileges in schema public grant execute on functions to anon, authenticated;`);
-  for (const file of ['supabase/bootstrap/agenda-nova.sql','supabase/migrations/20261201000100_agenda.sql']) {
-    await db.query(await readFile(file,'utf8'));
+  for (const file of [
+    "supabase/bootstrap/agenda-nova.sql",
+    "supabase/migrations/20261201000100_agenda.sql",
+  ]) {
+    await db.query(await readFile(file, "utf8"));
   }
-  await db.query('insert into auth.users values ($1), ($2)',[owner,stranger]);
-  barber = await connect('authenticated', owner);
-  other = await connect('authenticated', stranger);
-  anon = await connect('anon');
-  shop = (await barber.query("insert into barbershops(owner_id,name,slug,whatsapp) values ($1,'Piloto','piloto','5517999999999') returning id",[owner])).rows[0].id;
-  service = (await barber.query("insert into agenda_services(shop_id,name,minutes) values ($1,'Corte',30) returning id",[shop])).rows[0].id;
-  await barber.query("insert into agenda_hours select $1,d,'09:00'::time,'11:00'::time from generate_series(0,6) d",[shop]);
+  await db.query("insert into auth.users values ($1), ($2)", [owner, stranger]);
+  barber = await connect("authenticated", owner);
+  other = await connect("authenticated", stranger);
+  anon = await connect("anon");
+  shop = (
+    await barber.query(
+      "insert into barbershops(owner_id,name,slug,whatsapp) values ($1,'Piloto','piloto','5517999999999') returning id",
+      [owner],
+    )
+  ).rows[0].id;
+  service = (
+    await barber.query(
+      "insert into agenda_services(shop_id,name,minutes) values ($1,'Corte',30) returning id",
+      [shop],
+    )
+  ).rows[0].id;
+  await barber.query(
+    "insert into agenda_hours select $1,d,'09:00'::time,'11:00'::time from generate_series(0,6) d",
+    [shop],
+  );
   date = (await db.query("select ((now() at time zone 'America/Sao_Paulo')::date + 1)::text as d")).rows[0].d;
-  [start,second] = (await anon.query("select starts_at from agenda_slots('piloto',$1,$2)",[service,date])).rows.map(r=>r.starts_at);
+  [start, second] = (
+    await anon.query("select starts_at from agenda_slots('piloto',$1,$2)", [service, date])
+  ).rows.map((r) => r.starts_at);
 });
 after(async () => {
-  await Promise.all(guests.map(c=>c.end()));
+  await Promise.all(guests.map((c) => c.end()));
   if (cluster) await cluster.stop();
 });
 
-test('dois POSTs em conexões independentes com intervalos parcialmente sobrepostos', async () => {
-  const a = await connect('anon'), b = await connect('anon');
-  await a.query('begin');
-  const token = await book(a,start);
+test("duas reservas em conexões independentes com intervalos parcialmente sobrepostos", async () => {
+  const a = await connect("anon"),
+    b = await connect("anon");
+  await a.query("begin");
+  const token = await book(a, start);
   // O primeiro INSERT está sem commit. A outra sessão vê o horário como livre.
   const pid = b.processID;
-  const outcome = book(b,second).then(()=>null,e=>e);
+  const outcome = book(b, second).then(
+    () => null,
+    (e) => e,
+  );
   let waiting = false;
   try {
-    for (let i=0;i<100;i++) {
-      waiting = (await db.query("select wait_event_type = 'Lock' as locked from pg_stat_activity where pid=$1",[pid])).rows[0]?.locked;
+    for (let i = 0; i < 100; i++) {
+      waiting = (
+        await db.query("select wait_event_type = 'Lock' as locked from pg_stat_activity where pid=$1", [pid])
+      ).rows[0]?.locked;
       if (waiting) break;
-      await new Promise(r=>setTimeout(r,10));
+      await new Promise((r) => setTimeout(r, 10));
     }
-  } finally { await a.query('commit'); }
+  } finally {
+    await a.query("commit");
+  }
   const err = await outcome;
-  assert.equal(waiting,true);
-  assert.equal(err?.message,'unavailable');
-  assert.equal((await barber.query('select id from agenda_bookings')).rowCount,1);
-  await book(anon,start,token); // retry idempotente
-  const receipt = (await anon.query('select * from agenda_receipt($1)',[token])).rows[0];
-  assert.equal(receipt.cancelled,false);
-  assert.deepEqual(Object.keys(receipt).sort(),['cancelled','service_name','shop_name','starts_at','whatsapp']);
-  assert.equal((await anon.query('select agenda_cancel($1) as ok',[token])).rows[0].ok,true);
-  assert.ok((await anon.query("select 1 from agenda_slots('piloto',$1,$2) where starts_at=$3",[service,date,start])).rowCount);
+  assert.equal(waiting, true);
+  assert.equal(err?.message, "unavailable");
+  assert.equal((await barber.query("select id from agenda_bookings")).rowCount, 1);
+  await book(anon, start, token); // retry idempotente
+  const receipt = (await anon.query("select * from agenda_receipt($1)", [token])).rows[0];
+  assert.equal(receipt.cancelled, false);
+  assert.deepEqual(Object.keys(receipt).sort(), [
+    "cancelled",
+    "service_name",
+    "shop_name",
+    "starts_at",
+    "whatsapp",
+  ]);
+  assert.equal((await anon.query("select agenda_cancel($1) as ok", [token])).rows[0].ok, true);
+  assert.ok(
+    (
+      await anon.query("select 1 from agenda_slots('piloto',$1,$2) where starts_at=$3", [
+        service,
+        date,
+        start,
+      ])
+    ).rowCount,
+  );
 });
 
-test('RLS, cancelamento por dono e limites dos horários', async () => {
-  await assert.rejects(anon.query('select customer_name from agenda_bookings'),{code:'42501'});
-  await assert.rejects(barber.query('select token_hash from agenda_bookings'),{code:'42501'});
-  await assert.rejects(anon.query('select agenda_owner_cancel($1)',[randomUUID()]),{code:'42501'});
-  assert.equal((await other.query('select id from agenda_services')).rowCount,0);
-  assert.equal((await other.query('select id from agenda_bookings')).rowCount,0);
-  await assert.rejects(other.query("insert into agenda_hours values($1,0,'08:00','22:00')",[shop]),{code:'42501'});
-  assert.equal((await other.query("update agenda_services set active=false where id=$1",[service])).rowCount,0);
-  await assert.rejects(book(anon,start,randomUUID(),service,'outra'),/unavailable/);
-  await assert.rejects(book(anon,new Date(start.valueOf()+60000)),/unavailable/);
-  await assert.rejects(anon.query("select agenda_book('piloto',$1,$2,'X','123',$3)",[service,start,randomUUID()]),/invalid_input/);
-  await assert.rejects(barber.query("update agenda_services set minutes=0 where id=$1",[service]),{code:'23514'});
-  assert.equal((await anon.query("select * from agenda_slots('piloto',$1,current_date+100)",[service])).rowCount,0);
-  await book(anon,start);
-  await book(anon,new Date(start.valueOf()+30*60000)); // adjacência permitida
-  const id = (await barber.query('select id from agenda_bookings where cancelled_at is null limit 1')).rows[0].id;
-  assert.equal((await other.query('select agenda_owner_cancel($1) as ok',[id])).rows[0].ok,false);
-  assert.equal((await barber.query('select agenda_owner_cancel($1) as ok',[id])).rows[0].ok,true);
-  assert.equal((await anon.query('select agenda_cancel($1) as ok',[randomUUID()])).rows[0].ok,false);
-  await barber.query('update agenda_services set active=false where id=$1',[service]);
-  assert.equal((await anon.query("select * from agenda_slots('piloto',$1,$2)",[service,date])).rowCount,0);
+test("RLS, cancelamento por dono e limites dos horários", async () => {
+  await assert.rejects(anon.query("select customer_name from agenda_bookings"), { code: "42501" });
+  await assert.rejects(barber.query("select token_hash from agenda_bookings"), { code: "42501" });
+  await assert.rejects(anon.query("select agenda_owner_cancel($1)", [randomUUID()]), { code: "42501" });
+  assert.equal((await other.query("select id from agenda_services")).rowCount, 0);
+  assert.equal((await other.query("select id from agenda_bookings")).rowCount, 0);
+  await assert.rejects(other.query("insert into agenda_hours values($1,0,'08:00','22:00')", [shop]), {
+    code: "42501",
+  });
+  assert.equal(
+    (await other.query("update agenda_services set active=false where id=$1", [service])).rowCount,
+    0,
+  );
+  await assert.rejects(book(anon, start, randomUUID(), service, "outra"), /unavailable/);
+  await assert.rejects(book(anon, new Date(start.valueOf() + 60000)), /unavailable/);
+  await assert.rejects(
+    anon.query("select agenda_book('piloto',$1,$2,'X','123',$3)", [service, start, randomUUID()]),
+    /invalid_input/,
+  );
+  await assert.rejects(barber.query("update agenda_services set minutes=0 where id=$1", [service]), {
+    code: "23514",
+  });
+  assert.equal(
+    (await anon.query("select * from agenda_slots('piloto',$1,current_date+100)", [service])).rowCount,
+    0,
+  );
+  await book(anon, start);
+  await book(anon, new Date(start.valueOf() + 30 * 60000)); // adjacência permitida
+  const id = (
+    await barber.query(
+      "select id from agenda_bookings where cancelled_at is null order by starts_at desc limit 1",
+    )
+  ).rows[0].id;
+  assert.equal((await other.query("select agenda_owner_cancel($1) as ok", [id])).rows[0].ok, false);
+  assert.equal((await barber.query("select agenda_owner_cancel($1) as ok", [id])).rows[0].ok, true);
+  assert.equal((await anon.query("select agenda_cancel($1) as ok", [randomUUID()])).rows[0].ok, false);
+  await barber.query("update agenda_services set active=false where id=$1", [service]);
+  assert.equal((await anon.query("select * from agenda_slots('piloto',$1,$2)", [service, date])).rowCount, 0);
+});
+
+test("outra barbearia pode atender no mesmo horário e o histórico preserva a duração original", async () => {
+  const secondShop = (
+    await other.query(
+      "insert into barbershops(owner_id,name,slug,whatsapp) values ($1,'Segunda','segunda','5517888888888') returning id",
+      [stranger],
+    )
+  ).rows[0].id;
+  const secondService = (
+    await other.query(
+      "insert into agenda_services(shop_id,name,minutes) values ($1,'Barba',15) returning id",
+      [secondShop],
+    )
+  ).rows[0].id;
+  const weekday = new Date(date + "T12:00:00Z").getUTCDay();
+  await other.query("select agenda_set_hours($1,$2,'09:00','11:00')", [secondShop, weekday]);
+  await assert.rejects(
+    barber.query("select agenda_set_hours($1,$2,'10:00','12:00')", [secondShop, weekday]),
+    { code: "42501" },
+  );
+  await book(anon, start, randomUUID(), secondService, "segunda");
+  const next = new Date(start.valueOf() + 15 * 60000);
+  const token = randomUUID();
+  await Promise.all([
+    book(anon, next, token, secondService, "segunda"),
+    book(await connect("anon"), next, token, secondService, "segunda"),
+  ]);
+  await other.query("update agenda_services set name='Barba longa', minutes=60 where id=$1", [secondService]);
+  const rows = (await other.query("select service_name, starts_at, ends_at from agenda_bookings")).rows;
+  assert.equal(rows.length, 2);
+  assert.ok(rows.every((b) => b.service_name === "Barba" && b.ends_at - b.starts_at === 15 * 60000));
 });
