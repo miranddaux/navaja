@@ -148,8 +148,8 @@ export default function FluxoNevou(p: { slug: string; nome: string; precos: Reco
           {preco && <span className="text-text-2"> · {preco}</span>}
         </p>
         <div className="flex flex-col gap-2">
-          {p.whatsapp && <Button onClick={quero}>Quero esse!</Button>}
-          <ButtonLink href={`/b/${p.slug}`} variant="secondary" size="md">Agendar horário</ButtonLink>
+          <ButtonLink href={`/b/${p.slug}`} size="md">Agendar horário</ButtonLink>
+          {p.whatsapp && <Button variant="secondary" onClick={quero}>Quero esse!</Button>}
           <div className="grid grid-cols-2 gap-2">
             <Button variant="secondary" size="md" onClick={compartilhar} className="px-4">Compartilhar</Button>
             <Button variant="secondary" size="md" onClick={salvar} className="px-4">Salvar</Button>

@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { Button } from "../Button";
 import { Field } from "../Field";
 import { createClient } from "@/lib/supabase/client";
-import { clock, dayInShop, dayLabel, offsetDay, type Service } from "@/lib/agenda";
+import { brl, clock, dayInShop, dayLabel, offsetDay, type Service } from "@/lib/agenda";
 import { mascaraTelefone, soDigitos, validarTelefone } from "@/lib/validate";
 
 export function BookingForm({
@@ -37,7 +37,7 @@ export function BookingForm({
         <select className="agenda-input pr-10" value={service} onChange={(e) => setService(e.target.value)}>
           {services.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name} · {s.minutes} min
+              {s.name} · {s.minutes} min{s.price != null ? " · " + brl(Number(s.price)) : ""}
             </option>
           ))}
         </select>

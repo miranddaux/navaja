@@ -58,6 +58,7 @@ before(async () => {
   for (const file of [
     "supabase/bootstrap/agenda-nova.sql",
     "supabase/migrations/20261201000100_agenda.sql",
+    "supabase/migrations/20261201000200_catalogo_unico.sql",
   ]) {
     await db.query(await readFile(file, "utf8"));
   }
@@ -210,4 +211,34 @@ test("outra barbearia pode atender no mesmo horário e o histórico preserva a d
   const rows = (await other.query("select service_name, starts_at, ends_at from agenda_bookings")).rows;
   assert.equal(rows.length, 2);
   assert.ok(rows.every((b) => b.service_name === "Barba" && b.ends_at - b.starts_at === 15 * 60000));
+});
+
+test("catálogo único: preço no serviço e semana atômica", async () => {
+  const id = (
+    await barber.query(
+      "insert into agenda_services(shop_id,name,minutes,price,style_id) values ($1,'Degradê',45,45.5,'degrade') returning id",
+      [shop],
+    )
+  ).rows[0].id;
+  const cat = (await anon.query("select services from agenda_catalog('piloto')")).rows[0].services;
+  const item = cat.find((s) => s.id === id);
+  assert.equal(Number(item.price), 45.5);
+  assert.equal(item.style_id, "degrade");
+  await assert.rejects(barber.query("update agenda_services set price=-1 where id=$1", [id]), { code: "23514" });
+  await assert.rejects(barber.query("update agenda_services set style_id='Inválido!' where id=$1", [id]), { code: "23514" });
+  await barber.query(
+    `select agenda_set_week($1, '[{"weekday":1,"opens":"09:00","closes":"19:00"},{"weekday":2,"opens":"09:00","closes":"19:00"}]')`,
+    [shop],
+  );
+  assert.equal((await barber.query("select 1 from agenda_hours where shop_id=$1", [shop])).rowCount, 2);
+  // Dado inválido desfaz a troca inteira.
+  await assert.rejects(
+    barber.query(`select agenda_set_week($1, '[{"weekday":1,"opens":"20:00","closes":"09:00"}]')`, [shop]),
+    { code: "23514" },
+  );
+  assert.equal((await barber.query("select 1 from agenda_hours where shop_id=$1", [shop])).rowCount, 2);
+  // Outra barbearia não consegue apagar nem trocar a semana desta.
+  await other.query(`select agenda_set_week($1, '[]')`, [shop]);
+  assert.equal((await barber.query("select 1 from agenda_hours where shop_id=$1", [shop])).rowCount, 2);
+  assert.equal(await anon.query("select agenda_set_week($1,'[]')", [shop]).then(() => "ok", (e) => e.code), "42501");
 });
