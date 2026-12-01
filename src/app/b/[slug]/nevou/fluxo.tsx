@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/Button";
+import { Button, ButtonLink } from "@/components/Button";
 import { BannerNevou } from "@/components/BannerNevou";
 import { Field } from "@/components/Field";
 import SemFoto from "./sem-foto";
@@ -149,6 +149,7 @@ export default function FluxoNevou(p: { slug: string; nome: string; precos: Reco
         </p>
         <div className="flex flex-col gap-2">
           {p.whatsapp && <Button onClick={quero}>Quero esse!</Button>}
+          <ButtonLink href={`/b/${p.slug}`} variant="secondary" size="md">Agendar horário</ButtonLink>
           <div className="grid grid-cols-2 gap-2">
             <Button variant="secondary" size="md" onClick={compartilhar} className="px-4">Compartilhar</Button>
             <Button variant="secondary" size="md" onClick={salvar} className="px-4">Salvar</Button>

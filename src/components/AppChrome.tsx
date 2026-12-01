@@ -9,9 +9,15 @@ export async function AppChrome({ children }: { children: ReactNode }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  const { data: dono } = await supabase.rpc("eh_dono");
+
+  // Agenda é a base; Estilos (prova virtual) e Painel (QR e interessados) são o diferencial.
   const itens: NavItem[] = [
-    { href: "/agenda", label: "Agenda", icone: "painel" },
-    { href: "/configuracao", label: "Serviços e expediente", icone: "precos" },
+    { href: "/agenda", label: "Agenda", icone: "agenda" },
+    { href: "/fim-de-ano", label: "Estilos", icone: "estilos" },
+    { href: "/painel", label: "Painel", icone: "painel" },
+    { href: "/configuracao", label: "Serviços", icone: "precos" },
+    ...(dono ? [{ href: "/dono", label: "Dono", icone: "dono" } as NavItem] : []),
   ];
 
   return (
