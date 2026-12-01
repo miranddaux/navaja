@@ -12,7 +12,7 @@ const cabinet = localFont({
 
 export const metadata: Metadata = {
   title: "Navaja",
-  description: "Agendamentos e serviços da sua barbearia.",
+  description: "Agenda e prova virtual de corte e cor para barbeiros.",
   icons: { apple: "/icon-192.png" },
   referrer: "no-referrer",
   manifest: "/manifest.webmanifest",

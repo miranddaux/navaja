@@ -40,7 +40,7 @@ test("OTP, configuração, reserva pública, atendimento manual e cancelamentos"
   await page.getByLabel("Seu WhatsApp").fill("17999998888");
   await page.getByRole("button", { name: "Criar barbearia" }).click();
   await expect(page.getByRole("heading", { name: "Agenda diária" })).toBeVisible();
-  await page.getByRole("link", { name: "Serviços e expediente", exact: true }).click();
+  await page.getByRole("link", { name: "Serviços", exact: true }).click();
   const service = page
     .locator("form")
     .filter({ has: page.getByRole("button", { name: "Adicionar serviço" }) });

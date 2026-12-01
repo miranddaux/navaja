@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Navaja",
     short_name: "Navaja",
-    description: "Agenda de atendimento da barbearia.",
+    description: "Agenda e prova virtual de corte e cor para barbeiros.",
     id: "/",
     scope: "/",
     start_url: "/agenda",

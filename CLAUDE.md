@@ -50,3 +50,7 @@ O app só mostra estilos com foto em `public/catalogo` (lista gerada no build po
 - Login por e-mail com **código de 6 números** (e link, se o template do Supabase trouxer os dois). Foto de fundo opcional em `public/hero.jpg` (sem o arquivo, aparece o degradê de marca).
 - Painel do barbeiro mostra o **QR na tela** (sem botão de baixar nem arte de display: a arte é feita pelo Miranda). O QR em PNG de cada barbearia é baixado no **painel do dono** (`/dono`, botão "Baixar PNG"), para usar na arte do display.
 - Estilos que faltam foto: `reflexo-alinhado` e `nevou-topete` (Fim de Ano).
+
+## Piloto (dez/2026): agenda + prova virtual
+A agenda é a base e a prova virtual é o diferencial (decisão do Miranda em 01/12/2026). Navegação: **Agenda · Estilos · Painel · Serviços** (+ **Dono** para `platform_admins`). A página pública `/b/<slug>` leva à prova virtual (`/b/<slug>/nevou`), e o resultado da prova tem "Agendar horário". O QR continua apontando para `/b/<slug>/nevou`.
+A prova virtual precisa de `GEMINI_API_KEY` no servidor (no Worker: `npx wrangler secret put GEMINI_API_KEY`). Até 01/12 nenhuma geração tinha dado certo no banco (3 tentativas, todas com falha): testar a chave e o modelo antes de levar às barbearias.
