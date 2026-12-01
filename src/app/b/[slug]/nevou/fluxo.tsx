@@ -145,7 +145,7 @@ export default function FluxoNevou(p: { slug: string; nome: string; precos: Reco
         </div>
         <p className="text-h3">
           {estilo.nome}
-          {preco && <span className="text-brand"> · {preco}</span>}
+          {preco && <span className="text-text-2"> · {preco}</span>}
         </p>
         <div className="flex flex-col gap-2">
           {p.whatsapp && <Button onClick={quero}>Quero esse!</Button>}

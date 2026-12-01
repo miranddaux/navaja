@@ -23,12 +23,7 @@ export function PainelView(p: PainelProps) {
   const baixo = p.saldo <= Math.max(2, Math.floor(p.cota * 0.2));
 
   return (
-    <main className="mx-auto flex w-full max-w-[1120px] flex-col gap-10 px-4 pt-8 md:px-8 md:pt-12">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-h1">Painel</h1>
-        <p className="text-body text-text-2">Resultado da Operação Nevou em {p.nome}.</p>
-      </header>
-
+    <div className="flex flex-col gap-10">
       {/* 1. Números */}
       <section aria-label="Resumo" className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">
@@ -121,6 +116,6 @@ export function PainelView(p: PainelProps) {
           </ul>
         )}
       </section>
-    </main>
+    </div>
   );
 }

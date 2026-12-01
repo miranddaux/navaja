@@ -26,7 +26,7 @@ export function DonoView({ d }: { d: PainelDono }) {
             <p className="text-caption text-text-2">Teto diário · custo hoje {brl(custoHoje)}</p>
           </div>
           <div className={`${card} flex flex-col gap-2`}><p className="text-caption text-text-2">Gerações no mês</p><p className="text-h2">{d.mes}</p></div>
-          <div className={`${card} flex flex-col gap-2`}><p className="text-caption text-text-2">Custo de IA no mês</p><p className="text-h2 text-brand">{brl(custoMes)}</p><p className="text-caption text-text-2">estimado · {brl(d.custo_centavos / 100)} por imagem</p></div>
+          <div className={`${card} flex flex-col gap-2`}><p className="text-caption text-text-2">Custo de IA no mês</p><p className="text-h2">{brl(custoMes)}</p><p className="text-caption text-text-2">estimado · {brl(d.custo_centavos / 100)} por imagem</p></div>
           <div className={`${card} flex flex-col gap-2`}><p className="text-caption text-text-2">Falhas no mês</p><p className={`text-h2 ${taxaFalha >= 10 ? "text-error" : ""}`}>{d.falhas_mes}</p><p className="text-caption text-text-2">{taxaFalha}% das tentativas</p></div>
         </div>
         <p className="text-caption text-text-2">O custo por imagem e o teto diário ficam na tabela <code>app_settings</code> do Supabase.</p>

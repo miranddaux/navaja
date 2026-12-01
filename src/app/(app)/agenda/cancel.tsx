@@ -18,10 +18,10 @@ export function Cancel({ id }: { id: string }) {
     } catch { setError("Confira sua conexão e tente cancelar novamente."); }
     finally { setBusy(false); setConfirm(false); }
   }
-  return <div className="flex flex-wrap items-center gap-2">
-    {confirm ? <><Button size="sm" variant="danger" loading={busy} onClick={cancel}>Sim, cancelar horário</Button>
-      <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirm(false)}>Manter</Button></> :
-      <Button size="sm" variant="secondary" onClick={() => setConfirm(true)}>Cancelar</Button>}
-    {error && <p role="alert">{error}</p>}
-  </div>;
+  return <>
+    {confirm ? <><Button variant="danger" loading={busy} onClick={cancel}>Sim, cancelar horário</Button>
+      <Button variant="ghost" disabled={busy} onClick={() => setConfirm(false)}>Manter</Button></> :
+      <Button variant="ghost" onClick={() => setConfirm(true)}>Cancelar</Button>}
+    {error && <p role="alert" className="agenda-erro w-full">{error}</p>}
+  </>;
 }

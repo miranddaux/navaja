@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { Button } from "../Button";
 import { Field } from "../Field";
 import { createClient } from "@/lib/supabase/client";
-import { clock, dayInShop, offsetDay, type Service } from "@/lib/agenda";
+import { clock, dayInShop, dayLabel, offsetDay, type Service } from "@/lib/agenda";
 import { mascaraTelefone, soDigitos, validarTelefone } from "@/lib/validate";
 
 export function BookingForm({
@@ -24,13 +24,17 @@ export function BookingForm({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const today = dayInShop();
-  if (!services.length) return <p>A barbearia ainda não disponibilizou serviços para agendamento.</p>;
+  if (!services.length)
+    return <div className="agenda-card items-center py-8 text-center">
+      <p className="text-h4">Agenda ainda não aberta</p>
+      <p className="text-body text-text-2">A barbearia está preparando os horários. Fale com ela pelo WhatsApp para agendar.</p>
+    </div>;
 
   return (
     <section className="flex max-w-md flex-col gap-6">
       <label className="agenda-label">
         Serviço
-        <select className="agenda-input" value={service} onChange={(e) => setService(e.target.value)}>
+        <select className="agenda-input pr-10" value={service} onChange={(e) => setService(e.target.value)}>
           {services.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name} · {s.minutes} min
@@ -50,13 +54,14 @@ export function BookingForm({
         />
       </label>
       {day >= today && day <= offsetDay(today, 60) && (
-        <Times key={service + day} {...{ slug, service, day, manual, name, phone, setName, setPhone }} />
+        <Times key={service + day} serviceName={services.find((x) => x.id === service)?.name ?? ""} {...{ slug, service, day, manual, name, phone, setName, setPhone }} />
       )}
     </section>
   );
 }
 
 function Times({
+  serviceName,
   slug,
   service,
   day,
@@ -66,6 +71,7 @@ function Times({
   setName,
   setPhone,
 }: {
+  serviceName: string;
   slug: string;
   service: string;
   day: string;
@@ -139,67 +145,78 @@ function Times({
     }
   }
   return (
-    <form onSubmit={book} className="flex flex-col gap-6">
-      <fieldset disabled={busy} className="flex flex-wrap gap-2">
-        <legend className="mb-2 text-card text-text-2">Horários disponíveis · Brasília</legend>
+    <form onSubmit={book} className="flex flex-col gap-8">
+      <fieldset disabled={busy} className="flex flex-col gap-3">
+        <legend className="mb-3 text-card text-text">
+          Horários disponíveis <span className="font-normal text-text-3">· horário de Brasília</span>
+        </legend>
         {slots === null ? (
-          <p role="status">Buscando horários…</p>
+          <p role="status" className="text-body text-text-2">Buscando horários…</p>
         ) : loadError ? (
           <Button type="button" variant="secondary" onClick={() => setReload((n) => n + 1)}>
             Tentar carregar horários
           </Button>
         ) : slots.length === 0 ? (
-          <p>Sem horários disponíveis neste dia.</p>
+          <p className="rounded-md border border-line bg-surface-1 p-4 text-body text-text-2">Sem horários livres neste dia. Tente outro dia.</p>
         ) : (
-          slots.map((s) => (
-            <label
-              key={s}
-              className="cursor-pointer rounded-full border border-line px-4 py-2 has-checked:border-brand has-checked:text-brand focus-within:outline"
-            >
-              <input
-                className="sr-only"
-                type="radio"
-                name="hora"
-                required
-                checked={chosen === s}
-                onChange={() => setChosen(s)}
-              />
-              {clock(s)}
-            </label>
-          ))
+          <div className="flex flex-wrap gap-2">
+            {slots.map((s) => (
+              <label
+                key={s}
+                className="relative flex h-10 cursor-pointer items-center rounded-full border border-line bg-surface px-4 text-body font-medium text-text transition before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:border-border-strong has-checked:border-text has-checked:bg-text has-checked:text-bg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
+              >
+                <input className="sr-only" type="radio" name="hora" required checked={chosen === s} onChange={() => setChosen(s)} />
+                {clock(s)}
+              </label>
+            ))}
+          </div>
         )}
       </fieldset>
       {chosen && (
         <>
-          <Field
-            id="nome"
-            label="Nome do cliente"
-            autoComplete={manual ? "off" : "given-name"}
-            required
-            minLength={2}
-            maxLength={80}
-            value={name}
-            onChange={setName}
-          />
-          <Field
-            id="telefone"
-            label="WhatsApp com DDD"
-            autoComplete={manual ? "off" : "tel-national"}
-            type="tel"
-            required
-            value={phone}
-            onChange={(v) => setPhone(mascaraTelefone(v))}
-            estado={validarTelefone(phone)}
-          />
-          <p className="text-body-sm text-text-2">
-            A barbearia usa o nome e o telefone para atender e falar sobre esta reserva.
-          </p>
-          <Button loading={busy} disabled={name.trim().length < 2 || validarTelefone(phone).nivel !== "ok"}>
-            Confirmar agendamento
-          </Button>
+          <div className="flex flex-col gap-1 rounded-md border border-line bg-surface-1 p-4">
+            <p className="text-caption text-text-3">Seu agendamento</p>
+            <p className="text-h4">{serviceName}</p>
+            <p className="text-body text-text-2">{dayLabel(day)} · {clock(chosen)}</p>
+          </div>
+          <div className="flex flex-col gap-6">
+            <Field
+              id="nome"
+              label={manual ? "Nome do cliente" : "Seu nome"}
+              autoComplete={manual ? "off" : "given-name"}
+              required
+              minLength={2}
+              maxLength={80}
+              value={name}
+              onChange={setName}
+            />
+            <Field
+              id="telefone"
+              label={manual ? "WhatsApp do cliente" : "Seu WhatsApp"}
+              autoComplete={manual ? "off" : "tel-national"}
+              placeholder="(17) 99999-8888"
+              type="tel"
+              inputMode="tel"
+              required
+              value={phone}
+              onChange={(v) => setPhone(mascaraTelefone(v))}
+              estado={validarTelefone(phone)}
+              ajuda="A barbearia usa o nome e o telefone só para atender e falar sobre esta reserva."
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Button loading={busy} disabled={name.trim().length < 2 || validarTelefone(phone).nivel !== "ok"} className="w-full">
+              Confirmar agendamento
+            </Button>
+            {(name.trim().length < 2 || validarTelefone(phone).nivel !== "ok") && (
+              <p className="text-center text-caption text-text-2">
+                Falta: {[name.trim().length < 2 && "nome", validarTelefone(phone).nivel !== "ok" && "WhatsApp"].filter(Boolean).join(" e ")}.
+              </p>
+            )}
+          </div>
         </>
       )}
-      {message && <p role="alert">{message}</p>}
+      {message && <p role="alert" className="agenda-erro">{message}</p>}
     </form>
   );
 }

@@ -38,3 +38,9 @@ export const dateLabel = (instant: string) =>
     dateStyle: "long",
     timeStyle: "short",
   }).format(new Date(instant));
+
+/** "terça-feira, 2 de dezembro" (dia já no fuso de Brasília). */
+export function dayLabel(day: string) {
+  const t = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(new Date(day + "T12:00:00Z"));
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}

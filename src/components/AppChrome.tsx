@@ -11,12 +11,11 @@ export async function AppChrome({ children }: { children: ReactNode }) {
   if (!user) redirect("/login");
   const { data: dono } = await supabase.rpc("eh_dono");
 
-  // Agenda é a base; Estilos (prova virtual) e Painel (QR e interessados) são o diferencial.
+  // Três itens, como no Figma: Agenda é a base; Estilos reúne a prova virtual (catálogo, QR e resultados).
   const itens: NavItem[] = [
     { href: "/agenda", label: "Agenda", icone: "agenda" },
     { href: "/fim-de-ano", label: "Estilos", icone: "estilos" },
-    { href: "/painel", label: "Painel", icone: "painel" },
-    { href: "/configuracao", label: "Serviços", icone: "precos" },
+    { href: "/configuracao", label: "Configurações", icone: "config" },
     ...(dono ? [{ href: "/dono", label: "Dono", icone: "dono" } as NavItem] : []),
   ];
 

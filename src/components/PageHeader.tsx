@@ -17,7 +17,7 @@ export function PageHeader({ titulo, voltar, acao }: { titulo: string; voltar?: 
             </svg>
           </Link>
         )}
-        <h1 className="truncate text-h2">{titulo}</h1>
+        <h1 className={`truncate ${voltar ? "text-h2" : "text-h1"}`}>{titulo}</h1>
       </div>
       {acao}
     </header>

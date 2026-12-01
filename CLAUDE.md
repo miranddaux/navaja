@@ -54,3 +54,10 @@ O app só mostra estilos com foto em `public/catalogo` (lista gerada no build po
 ## Piloto (dez/2026): agenda + prova virtual
 A agenda é a base e a prova virtual é o diferencial (decisão do Miranda em 01/12/2026). Navegação: **Agenda · Estilos · Painel · Serviços** (+ **Dono** para `platform_admins`). A página pública `/b/<slug>` leva à prova virtual (`/b/<slug>/nevou`), e o resultado da prova tem "Agendar horário". O QR continua apontando para `/b/<slug>/nevou`.
 A prova virtual precisa de `GEMINI_API_KEY` no servidor (no Worker: `npx wrangler secret put GEMINI_API_KEY`). Até 01/12 nenhuma geração tinha dado certo no banco (3 tentativas, todas com falha): testar a chave e o modelo antes de levar às barbearias.
+
+## Regras de UI (refino de 1º/12/2026)
+- **Botões**: todos com a mesma altura, **40px** (área de toque real de 48px por pseudo-elemento). Preenchidos em peso 600; botão de texto (`variant="ghost"`) = sublinhado, peso 500, cor de texto. `size` é ignorado.
+- **Hierarquia de peso**: h1 32/700 · h2 24/600 · h3 20/600 · h4 e nome de card 14–16/600 · descrição 16/400 em `text-2` · metadado 12/400 em `text-3`. Rótulo de campo 14/600 em `text`.
+- **Cor de marca (caramelo) só em ação ou atenção**: botão principal, seleção ativa (borda/aba/nav), selos de etapa, número-chave. Informação (horário, status, preço, nomes) usa a paleta neutra: `text`, `text-2`, `text-3`, `surface-1/3/4`. Status: confirmado = verde discreto, cancelado = cinza.
+- **Pílula de horário selecionada**: superfície clara (`bg-text` com texto `bg`) para contraste máximo; não selecionada em `surface` com borda.
+- **Menu (3 itens)**: Agenda · Estilos · Configurações (+ Dono só para o dono). O antigo Painel vive em Estilos > Resultados (`/fim-de-ano?vista=resultados`); `/painel` redireciona para lá.

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { ownShop } from "@/lib/agenda-server";
 import { weekdays } from "@/lib/agenda";
@@ -10,19 +11,37 @@ export default async function Setup() {
     db.from("agenda_hours").select("weekday,opens,closes").eq("shop_id", shop.id).order("weekday"),
   ]);
   if (services.error || hours.error) throw new Error("Falha ao consultar configuração");
+  const linha = "flex min-h-12 items-center gap-2 rounded-md border border-line bg-surface-1 px-4 text-body";
   return <main className="agenda-page max-w-md">
-    <PageHeader titulo="Serviços e expediente" />
-    <section className="flex flex-col gap-4"><h2 className="text-h3">Serviços</h2>
-      {services.data.map(s => <details key={s.id}><summary className="cursor-pointer py-2">{s.name} · {s.minutes} min {s.active ? "" : "· inativo"}</summary><ServiceForm service={s} /></details>)}
-      <details open={!services.data.length}><summary className="cursor-pointer py-2 text-brand">Novo serviço</summary><ServiceForm /></details>
+    <header className="flex flex-col gap-2">
+      <PageHeader titulo="Configurações" />
+      <p className="text-body text-text-2">Serviços, expediente e preços de {shop.name}.</p>
+    </header>
+
+    <section className="flex flex-col gap-4" aria-labelledby="servicos">
+      <h2 id="servicos" className="text-h2">Serviços</h2>
+      <p className="text-body text-text-2">O que o cliente pode agendar e quanto tempo cada um leva.</p>
+      <div className="flex flex-col gap-2">
+        {services.data.map(s => <details key={s.id} className="group"><summary className={linha}><span className="font-semibold">{s.name}</span><span className="text-text-2">· {s.minutes} min{s.active ? "" : " · inativo"}</span></summary><div className="pt-2"><ServiceForm service={s} /></div></details>)}
+        <details open={!services.data.length}><summary className={linha + " text-text"}><span className="font-semibold">+ Novo serviço</span></summary><div className="pt-2"><ServiceForm /></div></details>
+      </div>
     </section>
-    <section className="flex flex-col gap-4"><h2 className="text-h3">Expediente semanal</h2>
-      <p className="text-body-sm text-text-2">Horário de Brasília. Alterações valem para novas reservas.</p>
-      {weekdays.map((day, i) => {
-        const h = hours.data.find(row => row.weekday === i);
-        return <details key={day}><summary className="cursor-pointer py-2">{day} · {h ? h.opens.slice(0,5) + " – " + h.closes.slice(0,5) : "fechado"}</summary>
-          <HoursForm weekday={i} hours={h} /></details>;
-      })}
+
+    <section className="flex flex-col gap-4" aria-labelledby="expediente">
+      <h2 id="expediente" className="text-h2">Expediente semanal</h2>
+      <p className="text-body text-text-2">Horário de Brasília. Alterações valem para novas reservas.</p>
+      <div className="flex flex-col gap-2">
+        {weekdays.map((day, i) => {
+          const h = hours.data.find(row => row.weekday === i);
+          return <details key={day}><summary className={linha}><span className="font-semibold">{day}</span><span className={h ? "text-text-2" : "text-text-3"}>· {h ? h.opens.slice(0,5) + " – " + h.closes.slice(0,5) : "fechado"}</span></summary>
+            <div className="pt-2"><HoursForm weekday={i} hours={h} /></div></details>;
+        })}
+      </div>
+    </section>
+
+    <section className="flex flex-col gap-4" aria-labelledby="precos">
+      <h2 id="precos" className="text-h2">Prova virtual</h2>
+      <Link href="/precos" className={linha + " justify-between hover:border-border-strong"}><span className="font-semibold">Preços dos estilos</span><span aria-hidden className="text-text-3">→</span></Link>
     </section>
   </main>;
 }

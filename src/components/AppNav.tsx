@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconAgenda, IconDono, IconEstilos, IconPainel, IconPrecos } from "./Icons";
+import { IconAgenda, IconConfig, IconDono, IconEstilos } from "./Icons";
 
-export type NavItem = { href: string; label: string; icone: "agenda" | "estilos" | "painel" | "dono" | "precos" };
-const ICONES = { agenda: IconAgenda, estilos: IconEstilos, painel: IconPainel, dono: IconDono, precos: IconPrecos };
+export type NavItem = { href: string; label: string; icone: "agenda" | "estilos" | "config" | "dono" };
+const ICONES = { agenda: IconAgenda, estilos: IconEstilos, config: IconConfig, dono: IconDono };
 
 // Mesma navegação em todo o app: barra inferior no celular, topo no computador.
 export function AppNav({ itens, variante }: { itens: NavItem[]; variante: "topo" | "base" }) {
