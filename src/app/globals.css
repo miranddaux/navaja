@@ -27,6 +27,9 @@
   --color-error: #d94f4f;
   --color-error-bg: #220d0d;
   --color-error-line: #3d1818;
+  --color-warn: #e8a030;
+  --color-warn-bg: #221608;
+  --color-warn-line: #3d2a0d;
   --color-ok: #3d9a6a;
   --color-ok-bg: #0d2218;
   --color-ok-line: #1a3d2a;

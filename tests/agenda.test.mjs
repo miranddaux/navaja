@@ -59,6 +59,7 @@ before(async () => {
     "supabase/bootstrap/agenda-nova.sql",
     "supabase/migrations/20261201000100_agenda.sql",
     "supabase/migrations/20261201000200_catalogo_unico.sql",
+    "supabase/migrations/20261201000400_agenda_dono.sql",
   ]) {
     await db.query(await readFile(file, "utf8"));
   }
@@ -241,4 +242,53 @@ test("catálogo único: preço no serviço e semana atômica", async () => {
   await other.query(`select agenda_set_week($1, '[]')`, [shop]);
   assert.equal((await barber.query("select 1 from agenda_hours where shop_id=$1", [shop])).rowCount, 2);
   assert.equal(await anon.query("select agenda_set_week($1,'[]')", [shop]).then(() => "ok", (e) => e.code), "42501");
+});
+
+test("dono adiciona, remarca, conclui e não deixa dois clientes no mesmo horário", async () => {
+  const svc = (
+    await barber.query(
+      "insert into agenda_services(shop_id,name,minutes,price) values ($1,'Corte dono',45,45) returning id",
+      [shop],
+    )
+  ).rows[0].id;
+  const t0 = new Date(Date.now() + 5 * 86400000);
+  t0.setUTCMinutes(0, 0, 0);
+  const t1 = new Date(t0.valueOf() + 3600000);
+  const add = async (at, name = "Cliente Balcão", phone = null) =>
+    (await barber.query("select agenda_owner_book($1,$2,$3,$4,null) id", [svc, at, name, phone])).rows[0].id;
+  const id = await add(t0);
+  const row = (await barber.query("select price, phone, ends_at - starts_at as dur from agenda_bookings where id=$1", [id])).rows[0];
+  assert.equal(Number(row.price), 45);
+  assert.equal(row.phone, null);
+  // Mesmo horário, outro cliente: recusado pela constraint.
+  await assert.rejects(add(new Date(t0.valueOf() + 15 * 60000), "Outro"), { message: /unavailable/ });
+  // Remarcar para horário ocupado é recusado e nada muda.
+  const second = await add(t1, "Segundo");
+  await assert.rejects(
+    barber.query("select agenda_owner_update($1,$2,$3,'Cliente Balcão',null)", [id, t1, svc]),
+    { message: /unavailable/ },
+  );
+  assert.equal((await barber.query("select starts_at from agenda_bookings where id=$1", [id])).rows[0].starts_at.valueOf(), t0.valueOf());
+  // Remarcar para horário livre mantém a duração e grava a observação.
+  const t2 = new Date(t0.valueOf() + 2 * 3600000);
+  assert.equal((await barber.query("select agenda_owner_update($1,$2,$3,'Cliente Balcão','gosta de degradê') ok", [id, t2, svc])).rows[0].ok, true);
+  const moved = (await barber.query("select starts_at, ends_at, notes from agenda_bookings where id=$1", [id])).rows[0];
+  assert.equal(moved.ends_at - moved.starts_at, 45 * 60000);
+  assert.equal(moved.notes, "gosta de degradê");
+  // Concluir só depois do início: horário futuro é recusado (retorna false).
+  assert.equal((await barber.query("select agenda_owner_set_status($1,'completed') ok", [id])).rows[0].ok, false);
+  // Horário que já começou pode ser concluído, marcado como falta e reaberto.
+  await db.query("alter table agenda_bookings disable trigger all");
+  await db.query("update agenda_bookings set starts_at = now() - interval '2 hours', ends_at = now() - interval '75 minutes' where id=$1", [second]);
+  await db.query("alter table agenda_bookings enable trigger all");
+  assert.equal((await barber.query("select agenda_owner_set_status($1,'completed') ok", [second])).rows[0].ok, true);
+  assert.equal((await barber.query("select agenda_owner_set_status($1,'no_show') ok", [second])).rows[0].ok, true);
+  const state = (await barber.query("select completed_at, no_show_at from agenda_bookings where id=$1", [second])).rows[0];
+  assert.equal(state.completed_at, null);
+  assert.ok(state.no_show_at);
+  assert.equal((await barber.query("select agenda_owner_set_status($1,'open') ok", [second])).rows[0].ok, true);
+  // Outra barbearia e anônimo não mexem nesta agenda.
+  assert.equal((await other.query("select agenda_owner_set_status($1,'completed') ok", [second])).rows[0].ok, false);
+  assert.equal((await other.query("select agenda_owner_update($1,$2,$3,'X Y',null) ok", [id, t2, svc]).catch(() => ({ rows: [{ ok: false }] }))).rows[0].ok, false);
+  assert.equal(await anon.query("select agenda_owner_book($1,$2,'Fulano')", [svc, t0]).then(() => "ok", (e) => e.code), "42501");
 });
