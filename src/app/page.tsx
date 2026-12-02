@@ -26,7 +26,7 @@ async function Boas() {
           <h1 className="text-display">Sua barbearia organizada, seus clientes encantados</h1>
           <div className="flex flex-col gap-2">
             <Entrar />
-            <ButtonLink href="/login" variant="ghost" className="self-center">Já tenho uma conta</ButtonLink>
+            <ButtonLink href="/login?modo=entrar" variant="ghost" className="self-center">Já tenho uma conta</ButtonLink>
           </div>
         </div>
         <p className="text-center text-caption text-text-2">

@@ -58,7 +58,7 @@ function DiaPicker({ day, today, onChange }: { day: string; today: string; onCha
         {dias.map((d, i) => {
           const dow = new Date(d + "T12:00:00Z").getUTCDay();
           return (
-            <label key={d} className="group relative flex h-[72px] w-14 shrink-0 cursor-pointer snap-start flex-col items-center justify-center gap-1 rounded-full border border-line bg-surface text-text-2 transition hover:border-border-strong has-checked:selecionado has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand active:scale-95">
+            <label key={d} className="group relative flex h-[72px] w-11 shrink-0 cursor-pointer snap-start flex-col items-center justify-center gap-1 rounded-full border border-line bg-surface text-text-2 transition hover:border-border-strong has-checked:selecionado has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand active:scale-95">
               <input type="radio" name="dia" className="sr-only" checked={day === d} onChange={() => onChange(d)} />
               <span className="text-caption">{i === 0 ? "Hoje" : DIAS[dow]}</span>
               <span className="text-h4 leading-none">{Number(d.slice(8, 10))}</span>
@@ -211,6 +211,7 @@ function Times({
             <Field
               id="nome"
               label={manual ? "Nome do cliente" : "Seu nome"}
+              placeholder="Ex.: João Silva"
               autoComplete={manual ? "off" : "given-name"}
               required
               minLength={2}

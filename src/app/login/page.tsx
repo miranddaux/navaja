@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
 import { createClient } from "@/lib/supabase/client";
@@ -9,8 +10,14 @@ import { validarEmail } from "@/lib/validate";
 import { Logo } from "@/components/Logo";
 import { FUNDO_HERO } from "@/lib/marca";
 
+// Acesso sem senha: o código de 6 números cria a conta na primeira vez e entra nas seguintes (mesmo caminho).
 export default function LoginPage() {
+  return <Suspense fallback={<main className="flex-1" />}><Login /></Suspense>;
+}
+
+function Login() {
   const router = useRouter();
+  const criar = useSearchParams().get("modo") === "criar";
   const [email, setEmail] = useState("");
   const [codigo, setCodigo] = useState("");
   const [etapa, setEtapa] = useState<"email" | "codigo">("email");
@@ -81,7 +88,7 @@ export default function LoginPage() {
           <Field
             id="email" label="Seu e-mail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none"
             placeholder="voce@exemplo.com" value={email} onChange={setEmail} estado={validacao}
-            ajuda="Sem senha: enviamos um código de 6 números para você."
+            ajuda={criar ? "Sem senha. Enviamos um código de 6 números e sua conta é criada ao confirmar." : "Sem senha. Enviamos um código de 6 números para o e-mail da sua conta."}
           />
           <Button type="submit" loading={enviando} disabled={validacao.nivel !== "ok"}>Receber código</Button>
           {erro && <p role="alert" className="rounded-sm border border-error-line bg-error-bg p-4 text-body-sm text-error">{erro}</p>}
@@ -100,7 +107,7 @@ export default function LoginPage() {
             estado={erro ? { nivel: "erro", msg: erro } : undefined}
             ajuda="Digite o código. Se o e-mail trouxer um link, também pode tocar nele."
           />
-          <Button type="button" loading={verificando} disabled={codigo.length !== 6} onClick={() => confirmar(codigo)}>Entrar</Button>
+          <Button type="button" loading={verificando} disabled={codigo.length !== 6} onClick={() => confirmar(codigo)}>{criar ? "Criar conta" : "Entrar"}</Button>
           <div className="flex flex-col gap-2">
             <Button type="button" variant="secondary" size="md" onClick={() => enviar()} loading={enviando} disabled={espera > 0}>
               {espera > 0 ? `Reenviar código em ${espera}s` : "Reenviar código"}

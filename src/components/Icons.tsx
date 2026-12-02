@@ -1,4 +1,4 @@
-// Ícones 24x24 (traço 1.75), herdam a cor do texto. Navegação, navalha e "+" vêm do Tabler Icons (MIT, tabler.io/icons):
+// Ícones 24x24 (traço 1.75), herdam a cor do texto. Navegação e "+" vêm do Tabler Icons (MIT, tabler.io/icons):
 // mesma grade e mesmo traço, para todos terem a mesma proporção.
 const base = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.75, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
@@ -34,7 +34,4 @@ export function IconClock() {
 }
 export function IconChevron({ dir }: { dir: "left" | "right" }) {
   return (<svg {...base}><path d={dir === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} /></svg>);
-}
-export function IconNavalha() {
-  return (<svg {...base}><path d="M7 3h10v4h-10l0 -4" /><path d="M12 7v4" /><path d="M12 11a2 2 0 0 1 2 2v6a2 2 0 1 1 -4 0v-6a2 2 0 0 1 2 -2" /></svg>);
 }

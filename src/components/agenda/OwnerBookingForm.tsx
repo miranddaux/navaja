@@ -56,7 +56,7 @@ export function OwnerBookingForm({ services, dia, hora, servicoInicial, nomeInic
 
   return <form onSubmit={enviar} className="flex flex-col gap-6" noValidate>
     <div className="flex flex-col gap-6">
-      <Field id="cliente" label="Cliente" placeholder="Nome do cliente" autoComplete="off" value={nome} onChange={setNome} maxLength={80} required />
+      <Field id="cliente" label="Cliente" placeholder="Ex.: João Silva" autoComplete="off" value={nome} onChange={setNome} maxLength={80} required />
       {!edicao && <Field id="fone" label="WhatsApp" opcional type="tel" inputMode="tel" placeholder="(17) 99999-8888" autoComplete="off"
         value={fone} onChange={v => setFone(mascaraTelefone(v))} estado={fone ? validarTelefone(fone) : undefined}
         ajuda="Com o WhatsApp você chama o cliente num toque. Sem ele, o horário fica só na agenda." />}

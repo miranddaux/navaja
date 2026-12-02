@@ -82,7 +82,7 @@ A prova virtual precisa de `GEMINI_API_KEY` no servidor (no Worker: `npx wrangle
 - Para ficar realmente rápido: mover o Supabase para **sa-east-1 (São Paulo)** antes do lançamento (projeto novo + migrations + dados; decisão do Miranda).
 
 ## Marca
-`src/components/Logo.tsx` (`Logo` = símbolo da navalha [Tabler Icons `razor`, MIT] + "NAVAJA" em Big Shoulders caixa alta espaçado; `Marca` = só o símbolo). Mesma marca no topo do app, boas-vindas e login; ícones do app em `public/icon.svg` e `icon-192/512.png` (gerados da mesma marca). Fundo das telas de entrada: `public/hero.jpg` + `FUNDO_HERO` (`src/lib/marca.ts`).
+`src/components/Logo.tsx` (`Logo` = **navalha de barbeiro solta (sem quadrado)** ao lado de "NAVAJA" em Big Shoulders caixa alta espaçado; `Marca` = só a navalha). Ícone `razor` de Game-icons.net (CC BY 3.0): crédito obrigatório, já está em `/termos`; não remover. No ícone do app (`public/icon.svg`, PNGs) a navalha fica num quadrado escuro porque o celular exige fundo. Mesma marca no topo do app, boas-vindas e login; ícones do app em `public/icon.svg` e `icon-192/512.png` (gerados da mesma marca). Fundo das telas de entrada: `public/hero.jpg` + `FUNDO_HERO` (`src/lib/marca.ts`).
 - Escolha do serviço (`ServicePicker`): até 6 serviços = cartões (nome, tempo e valor, 1 toque); mais que isso = menu suspenso.
 
 ## Banco: esquema 100% no Git + mover para São Paulo
@@ -96,3 +96,6 @@ A prova virtual precisa de `GEMINI_API_KEY` no servidor (no Worker: `npx wrangle
 
 ## Botão de arrastar (tela 0)
 `src/components/SwipeButton.tsx` + `Entrar.tsx`: bola com tesoura que corre para a direita (Figma). 85% do caminho confirma; soltar antes volta; toque sem arrastar mostra a dica; Enter/Espaço confirmam (acessibilidade). Usado em "Criar minha conta" na tela de boas-vindas (leva ao login).
+
+## Conta e PWA
+Acesso sem senha (e-mail + código de 6 números): o código **cria a conta na primeira vez e entra nas seguintes** (`/login?modo=criar|entrar` muda só os textos). Instalado como PWA, a sessão fica no aparelho (cookie de longa duração do Supabase) e o app abre direto na agenda (`start_url=/agenda`; a boas-vindas só aparece deslogado). No iPhone o PWA instalado tem armazenamento separado do Safari: a pessoa entra de novo dentro do app, por isso o **código** (e não link) é o caminho certo.
