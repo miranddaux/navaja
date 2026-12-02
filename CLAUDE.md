@@ -84,3 +84,6 @@ A prova virtual precisa de `GEMINI_API_KEY` no servidor (no Worker: `npx wrangle
 ## Marca
 `src/components/Logo.tsx` (`Logo` = símbolo da navalha + "NAVAJA" em Big Shoulders caixa alta espaçado; `Marca` = só o símbolo). Mesma marca no topo do app, boas-vindas e login; ícones do app em `public/icon.svg` e `icon-192/512.png` (gerados da mesma marca). Fundo das telas de entrada: `public/hero.jpg` + `FUNDO_HERO` (`src/lib/marca.ts`).
 - Escolha do serviço (`ServicePicker`): até 6 serviços = cartões (nome, tempo e valor, 1 toque); mais que isso = menu suspenso.
+
+## Banco: esquema 100% no Git + mover para São Paulo
+`supabase/novo-projeto/` reproduz o banco inteiro a partir do Git (base da prova virtual + migrations da agenda + permissões). `schema-completo.sql` é gerado por `node scripts/montar-novo-projeto.mjs` (o teste `tests/novo-projeto.test.mjs` falha se estiver desatualizado) e foi conferido idêntico ao banco real (`impressao-digital.sql`). Passo a passo da mudança para sa-east-1 em `supabase/novo-projeto/LEIA-ME.md`. Toda migration nova da agenda deve entrar na lista `ORDEM` de `scripts/montar-novo-projeto.mjs`.
