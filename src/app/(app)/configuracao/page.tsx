@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/PageHeader";
 import { CopyButton } from "@/components/CopyButton";
 import { IconCheck } from "@/components/Icons";
-import { ButtonLink } from "@/components/Button";
+import { Button, ButtonLink } from "@/components/Button";
 import { ownShop } from "@/lib/agenda-server";
 import { sessao } from "@/lib/supabase/server";
 import { weekdays } from "@/lib/agenda";
@@ -9,7 +9,7 @@ import { DefaultWeek, HoursRow, Servicos } from "./forms";
 
 export default async function Setup() {
   // Tudo em paralelo (1 ida ao banco): o RLS já limita as linhas à barbearia de quem está logado.
-  const { db } = await sessao();
+  const { db, email } = await sessao();
   const [{ shop }, services, hours] = await Promise.all([
     ownShop(),
     db.from("agenda_services").select("id,name,minutes,price,active,style_id").order("name").order("id"),
@@ -24,9 +24,9 @@ export default async function Setup() {
       {pronto
         ? <div className="agenda-ok flex flex-col gap-4">
           <p role="status" className="flex items-start gap-2"><span aria-hidden className="mt-0.5 text-ok"><IconCheck /></span><span>Pronto: seus clientes já conseguem agendar em <strong className="font-semibold">/b/{shop.slug}</strong>.</span></p>
-          <div className="flex flex-wrap items-center gap-2">
-            <CopyButton texto={"/b/" + shop.slug} rotulo="Copiar link público" />
-            <ButtonLink href={"/b/" + shop.slug} variant="ghost">Ver página do cliente</ButtonLink>
+          <div className="grid grid-cols-2 gap-2">
+            <CopyButton texto={"/b/" + shop.slug} rotulo="Copiar link" variant="success" className="w-full" />
+            <ButtonLink href={"/b/" + shop.slug} variant="successOutline" className="w-full">Ver página</ButtonLink>
           </div>
         </div>
         : <p role="status" className="agenda-card text-body-sm text-text-2">Falta {falta} para o cliente poder agendar.</p>}
@@ -44,6 +44,14 @@ export default async function Setup() {
         {weekdays.map((_, i) => { const h = hours.data.find(x => x.weekday === i); return <HoursRow shopId={shop.id} key={`${i}-${h?.opens}-${h?.closes}`} weekday={i} hours={h} />; })}
       </ul>
       <p className="text-caption text-text-3">Horário de Brasília. Mudanças valem para novas reservas.</p>
+    </section>
+
+    <section className="flex flex-col gap-4 border-t border-line pt-8" aria-labelledby="conta">
+      <h2 id="conta" className="text-h2">Conta</h2>
+      {email && <p className="text-body text-text-2">Você entrou com <strong className="font-semibold text-text">{email}</strong>.</p>}
+      <form action="/auth/signout" method="post">
+        <Button type="submit" variant="danger" className="w-full">Sair da conta</Button>
+      </form>
     </section>
   </main>;
 }

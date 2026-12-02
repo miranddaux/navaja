@@ -59,8 +59,8 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
     </div>
 
     {mes
-      ? <MonthView day={day} today={today} bookings={bookings.data} openDays={new Set(hours.data.map(x => x.weekday))} />
-      : <DayList day={day} items={doDia} isToday={day === today}
+      ? <MonthView shopName={shop.name} day={day} today={today} bookings={bookings.data} openDays={new Set(hours.data.map(x => x.weekday))} />
+      : <DayList shopName={shop.name} day={day} items={doDia} isToday={day === today}
         opens={h ? Number(h.opens.slice(0, 2)) : null} closes={h ? Math.ceil(Number(h.closes.slice(0, 2)) + Number(h.closes.slice(3, 5)) / 60) : null} />}
 
     <div className="pointer-events-none sticky bottom-[calc(104px+env(safe-area-inset-bottom))] z-10 flex justify-end md:bottom-8">

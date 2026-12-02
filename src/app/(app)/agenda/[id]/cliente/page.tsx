@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
 import { PageHeader } from "@/components/PageHeader";
-import { Avatar } from "@/components/agenda/ui";
 import { sessao } from "@/lib/supabase/server";
 import { brlFull, statusOf, type Booking } from "@/lib/agenda";
 
@@ -42,7 +41,6 @@ export default async function Cliente({ params }: PageProps<"/agenda/[id]/client
   return <main className="agenda-page max-w-md">
     <PageHeader titulo="Perfil do cliente" voltar={`/agenda/${id}`} />
     <section className="flex flex-col items-center gap-2 rounded-lg border border-line bg-surface px-4 py-6 text-center" aria-label="Cliente">
-      <Avatar name={base.customer_name} size={52} />
       <h2 className="text-h3 font-medium">{base.customer_name}</h2>
       <p className="text-body-sm text-text-2">{sub}</p>
     </section>

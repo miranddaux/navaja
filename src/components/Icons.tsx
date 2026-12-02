@@ -38,3 +38,16 @@ export function IconChevron({ dir }: { dir: "left" | "right" }) {
 export function IconAlerta() {
   return (<svg {...base}><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z" /><path d="M12 16h.01" /></svg>);
 }
+// Tabler Icons (MIT): lápis, lixeira, conversa, fechar.
+export function IconLapis({ tamanho = 24 }: { tamanho?: number }) {
+  return (<svg {...base} width={tamanho} height={tamanho}><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" /></svg>);
+}
+export function IconLixeira() {
+  return (<svg {...base}><path d="M4 7h16" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg>);
+}
+export function IconConversa() {
+  return (<svg {...base}><path d="M8 9h8" /><path d="M8 13h6" /><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" /></svg>);
+}
+export function IconFechar() {
+  return (<svg {...base}><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>);
+}

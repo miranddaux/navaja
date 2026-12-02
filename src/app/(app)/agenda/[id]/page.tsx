@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
 import { PageHeader } from "@/components/PageHeader";
 import { IconAgenda, IconClock, IconEstilos, IconPrecos } from "@/components/Icons";
-import { Avatar, StatusChip } from "@/components/agenda/ui";
+import { StatusChip } from "@/components/agenda/ui";
+import { LapisEditar } from "@/components/agenda/AgendamentoSheet";
 import { ownShop } from "@/lib/agenda-server";
 import { sessao } from "@/lib/supabase/server";
 import { brlFull, clock, shortDate, statusOf, type Booking } from "@/lib/agenda";
@@ -53,15 +55,16 @@ export default async function Detalhe({ params, searchParams }: PageProps<"/agen
       <ButtonLink href={waLink(b.phone, `Olá, ${b.customer_name.split(" ")[0]}! Aqui é da ${shop.name}. Seu horário de ${b.service_name} ficou para ${shortDate(d)} às ${clock(b.starts_at)}. Está confirmado?`)} target="_blank" rel="noreferrer" className="w-full">Avisar o cliente da mudança</ButtonLink>
     </section>}
 
-    <section className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface px-4 py-6" aria-label="Cliente">
-      <div className="flex min-w-0 items-center gap-2">
-        <Avatar name={b.customer_name} size={52} />
-        <div className="flex min-w-0 flex-col">
+    {/* O cartão do cliente inteiro leva ao perfil; o lápis pequeno abre a edição rápida (estilo Google Agenda). */}
+    <section className="flex items-center gap-2 rounded-lg border border-line bg-surface pr-2" aria-label="Cliente">
+      <Link href={`/agenda/${b.id}/cliente`} className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-4 py-6 transition active:opacity-80">
+        <span className="flex min-w-0 flex-col">
           <h2 className="truncate text-h3 font-medium">{b.customer_name}</h2>
           <p className="text-body-sm text-text-2">{!b.phone ? "Sem WhatsApp" : visitas > 1 ? `Cliente desde ${desde} · ${visitas} visitas` : "Primeira visita"}</p>
-        </div>
-      </div>
-      <StatusChip booking={b} />
+        </span>
+        <StatusChip booking={b} />
+      </Link>
+      {status !== "cancelled" && <LapisEditar b={b} shopName={shop.name} />}
     </section>
 
     <section className="flex flex-col gap-4">
@@ -72,13 +75,7 @@ export default async function Detalhe({ params, searchParams }: PageProps<"/agen
         <Linha icone={<IconPrecos />} rotulo="Valor" valor={brlFull(b.price)} />
       </div>
       <Observacoes id={b.id} startsAt={b.starts_at} serviceId={b.service_id} name={b.customer_name} inicial={b.notes ?? ""} />
-      {status !== "cancelled" && <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-2">
-          <ButtonLink href={`/agenda/${b.id}/editar`} variant="secondary" className="w-full">Remarcar ou editar</ButtonLink>
-          <ButtonLink href={`/agenda/${b.id}/cliente`} variant="secondary" className="w-full">Perfil do cliente</ButtonLink>
-        </div>
-        {b.phone && <ButtonLink href={waLink(b.phone, `Olá! Aqui é da ${shop.name}, sobre seu horário de ${shortDate(d)} às ${clock(b.starts_at)}.`)} target="_blank" rel="noreferrer" variant="ghost" className="self-center">Chamar no WhatsApp</ButtonLink>}
-      </div>}
+
     </section>
 
     <Acoes id={b.id} status={status} started={started} startLabel={clock(b.starts_at)} past={started} />

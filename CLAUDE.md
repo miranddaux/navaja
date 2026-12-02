@@ -118,3 +118,11 @@ O mesmo `Logo` (navalha + NAVAJA) aparece: no topo do app logado (`AppChrome`), 
 
 ## Cores de feedback (refino de 02/12)
 - Sobre superfície verde de sucesso, a ação usa **`variant="success"`** (verde cheio + texto escuro, 7,6:1). Confirmação destrutiva usa o painel inteiro vermelho (`ConfirmarCancelamento`): título/texto brancos, **`dangerSolid`** ("Sim, cancelar", 4,8:1) e **`dangerOutline`** ("Manter", 17:1). Nunca usar cinza (`secondary`) dentro de painel verde ou vermelho. Tokens: `ok`, `ok-pressed`, `error`, `error-strong`, `error-pressed`.
+
+## Refino de 02/12 (tarde)
+- **Cadastro da barbearia** (`/barbearia/nova`): bloco opcional "Deixe a agenda pronta" já preenchido (Seg–Sáb 09:00–19:00; Corte 45/Barba 35/Corte + barba 70). Vai num campo oculto `pre` (JSON); `criarBarbearia` cria a barbearia e depois grava expediente (`agenda_set_week`) e serviços; se essa parte falhar, a barbearia já existe e a pessoa ajusta em Configurações. **Foto no 1º login (opcional): ainda não feita** — precisa de bucket no Storage + política (mudança no banco real, depende de autorização do Miranda); `barbershops.logo_url` já existe.
+- **Sem foto/iniciais de cliente** em nenhuma tela (cliente não tem de onde puxar foto): só o nome. `Avatar` foi removido.
+- **Edição rápida estilo Google Agenda** (`AgendamentoSheet.tsx`): tocar num horário na lista do dia ou do mês abre um painel (sobe do rodapé no celular, centralizado no computador) com lápis (remarcar/editar), WhatsApp, lixeira (cancelar, com confirmação vermelha) e "Abrir agendamento". Na tela do agendamento, o cartão do cliente inteiro leva ao perfil e um **lápis pequeno** ao lado abre o mesmo painel (`LapisEditar`). Embaixo ficam só **Marcar como concluído · Cancelar · Não compareceu**.
+- **"Sair" saiu do topo**: fica no fim de Configurações ("Conta", com o e-mail). Logo do topo maior (30).
+- Painel verde "Pronto" em Configurações: **Copiar link** (`success`, verde cheio) e **Ver página** (`successOutline`) lado a lado.
+- E-mail do código (Supabase): **Email OTP length = 6** (o padrão do projeto vinha 8); SMTP do Gmail com senha de app.

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { IconChevron } from "@/components/Icons";
-import { Avatar, StatusChip } from "@/components/agenda/ui";
+import { StatusChip } from "@/components/agenda/ui";
+import { CartaoAgendamento } from "@/components/agenda/AgendamentoSheet";
 import { ButtonLink } from "@/components/Button";
 import { addMonths, clock, dayLabel, dayNumber, monthGrid, monthOf, monthTitle, needsAttention, weekdayOf, type Booking } from "@/lib/agenda";
 
@@ -9,7 +10,7 @@ const seta = "flex size-[44px] items-center justify-center rounded-md border bor
 
 // Calendário mensal do Figma: pontos por dia (verde = marcado, laranja = passou e falta dar baixa),
 // dias sem expediente riscados, dia selecionado em caramelo.
-export function MonthView({ day, today, bookings, openDays }: { day: string; today: string; bookings: Booking[]; openDays: Set<number> }) {
+export function MonthView({ shopName, day, today, bookings, openDays }: { shopName: string; day: string; today: string; bookings: Booking[]; openDays: Set<number> }) {
   const month = monthOf(day);
   const byDay = new Map<string, Booking[]>();
   for (const b of bookings) {
@@ -52,12 +53,12 @@ export function MonthView({ day, today, bookings, openDays }: { day: string; tod
       <span className="flex items-center gap-2"><span aria-hidden className="size-1.5 rounded-full bg-warn" />Falta dar baixa</span>
       <span className="line-through">Sem expediente</span>
     </p>
-    <DiaSelecionado day={day} items={(byDay.get(day) ?? []).slice().sort((a, b) => a.starts_at.localeCompare(b.starts_at))} />
+    <DiaSelecionado shopName={shopName} day={day} items={(byDay.get(day) ?? []).slice().sort((a, b) => a.starts_at.localeCompare(b.starts_at))} />
   </section>;
 }
 
 // Toque no dia = a lista do dia aparece aqui embaixo, sem trocar de tela: todos os clientes do dia, em ordem.
-function DiaSelecionado({ day, items }: { day: string; items: Booking[] }) {
+function DiaSelecionado({ shopName, day, items }: { shopName: string; day: string; items: Booking[] }) {
   const ativos = items.filter(b => !b.cancelled_at).length;
   return <section aria-label={`Agendamentos de ${dayLabel(day)}`} className="flex flex-col gap-4 border-t border-line pt-6">
     <div className="flex flex-col gap-1">
@@ -65,17 +66,15 @@ function DiaSelecionado({ day, items }: { day: string; items: Booking[] }) {
       <p className="text-body-sm text-text-2">{ativos ? `${ativos} ${ativos === 1 ? "agendamento" : "agendamentos"}` : "Nenhum agendamento"}</p>
     </div>
     {items.length > 0 && <ul className="flex flex-col gap-2">
-      {items.map(b => <li key={b.id}><Link href={`/agenda/${b.id}`}
-        className={"flex min-h-[64px] items-center justify-between gap-2 rounded-sm border bg-surface px-4 py-3 transition hover:border-border-strong active:scale-[0.99] " + (b.cancelled_at ? "border-dashed border-line opacity-70" : "border-line")}>
-        <span className="flex min-w-0 items-center gap-2">
-          <Avatar name={b.customer_name} />
+      {items.map(b => <li key={b.id}>{b.cancelled_at
+        ? <Link href={`/agenda/${b.id}`} className="flex min-h-[64px] items-center justify-between gap-2 rounded-sm border border-dashed border-line bg-surface px-4 py-3 opacity-70 transition hover:opacity-100">
           <span className="flex min-w-0 flex-col">
-            <span className={"truncate text-h4 " + (b.cancelled_at ? "line-through" : "")}>{b.customer_name}</span>
+            <span className="truncate text-h4 line-through">{b.customer_name}</span>
             <span className="truncate text-body-sm text-text-2">{clock(b.starts_at)}–{clock(b.ends_at)} · {b.service_name}</span>
           </span>
-        </span>
-        <StatusChip booking={b} />
-      </Link></li>)}
+          <StatusChip booking={b} />
+        </Link>
+        : <CartaoAgendamento b={b} shopName={shopName} />}</li>)}
     </ul>}
     <div className="grid grid-cols-2 gap-2">
       <ButtonLink href={`/agenda?dia=${day}`} variant="secondary" className="w-full">Abrir o dia</ButtonLink>
