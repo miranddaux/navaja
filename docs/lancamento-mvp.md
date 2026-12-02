@@ -8,16 +8,10 @@
 
 ## O que falta (só você consegue fazer), na ordem
 
-### 1. Domínio + e-mail do código (BLOQUEADOR)
-O e-mail padrão do Supabase só envia para a equipe do projeto. Para qualquer barbeiro receber o código, precisa de SMTP próprio, e isso exige um domínio.
-1. Registrar um domínio (ex.: registro.br, `.com.br`).
-2. Criar conta em resend.com, *Domains → Add Domain*, e copiar os registros de DNS (SPF/DKIM) para o painel do domínio. Esperar ficar "Verified".
-3. Criar uma *API Key* no Resend (guardar só no gerenciador de senhas).
-4. Supabase → *Authentication → SMTP Settings*: ativar SMTP próprio. Host `smtp.resend.com`, porta `465`, usuário `resend`, senha = a API Key, remetente `nao-responda@SEUDOMINIO`.
-5. Supabase → *Authentication → Email Templates* (*Magic Link* e *Confirm signup*): o texto precisa conter `{{ .Token }}`.
-6. Testar: pedir o código para um Gmail e um Outlook e conferir se não cai no spam.
+### 1. E-mail do código — FEITO em 02/12 (piloto)
+Gmail SMTP com senha de app (`smtp.gmail.com`, 465), modelos *Magic link/OTP* e *Confirm signup* com `{{ .Token }}`, **Email OTP length = 6**, limite de 60 e-mails/hora. Funciona sem domínio (cai no Lixo do Outlook no 1º envio: marcar "Não é lixo"). Limite do Gmail: ~500/dia. **Depois do piloto:** domínio + Resend (SPF/DKIM) para não cair no spam.
 
-### 2. Gemini (BLOQUEADOR da prova virtual)
+### 2. Gemini (BLOQUEADOR da prova virtual — 0 gerações bem-sucedidas até hoje)
 1. aistudio.google.com: ativar o faturamento do projeto e criar a chave de API.
 2. No arquivo `.env.local`, linha `GEMINI_API_KEY=sua-chave` (nunca no Git).
 3. `npm run dev`, abrir `/b/barbearia-do-ze/nevou`, gerar com uma selfie. Conferir que a imagem aparece e que o painel registra a geração.
@@ -42,6 +36,13 @@ Revisão de um advogado nos Termos e na Privacidade, e um contato de privacidade
 4. Voltar à página da barbearia: o horário marcado aparece? Cancelar a mais de 2 h: libera? Agendar de novo dentro de 2 h: bloqueia?
 5. Agenda do barbeiro: tocar no horário, remarcar, avisar no WhatsApp, dar baixa com Veio/Faltou.
 6. Painel do dono: entrar com a conta de dono e conferir os números.
+
+## Lacunas conhecidas (auditoria de 02/12)
+- Backup diário (GitHub Action + pg_dump) **ainda não existe** (`.github/workflows` vazio) e o plano gratuito do Supabase não faz backup nem evita pausa por inatividade.
+- Sem Sentry: erros em produção só aparecem no log do Cloudflare.
+- Sem teste automático de tela (só banco e regras): rodar o roteiro abaixo no celular antes de cada entrega.
+- O barbeiro não é avisado de novo agendamento (só abre a agenda); push fica para depois do piloto.
+- `agenda_book` é público: falta limite por WhatsApp/IP contra reservas falsas.
 
 ## Recomendado antes de convidar barbearias
 - **Mover o Supabase para São Paulo** (guia em `supabase/novo-projeto/LEIA-ME.md`): os cliques ficam bem mais rápidos e hoje só há dados de teste.
