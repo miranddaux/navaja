@@ -46,3 +46,10 @@ export async function applyDefaultWeek(shopId: string, opens: string, closes: st
   const { error } = await createClient().rpc("agenda_set_week", { p_shop: shopId, p_days: days });
   return error ? falha(FALHA_REDE) : { ok: true };
 }
+
+/** Foto da barbearia (endereço público do Storage) ou null para remover. O RLS só deixa mexer na própria barbearia. */
+export async function saveLogo(shopId: string, url: string | null): Promise<Saved> {
+  if (url !== null && (url.length > 400 || !/^https:\/\//.test(url))) return falha("Endereço de foto inválido.");
+  const { error } = await createClient().from("barbershops").update({ logo_url: url }).eq("id", shopId);
+  return error ? falha(FALHA_REDE) : { ok: true };
+}

@@ -31,6 +31,8 @@
   --color-warn-bg: #221608;
   --color-warn-line: #3d2a0d;
   --color-ok: #4fb383;
+  --color-ok-strong: #2f7d58; /* fundo de botão verde com texto branco (5:1) */
+  --color-ok-deep: #276a4a; /* o mesmo, pressionado */
   --color-ok-pressed: #3c946b; /* botão de sucesso (fundo) pressionado */
   --color-error-strong: #c53a3a; /* ação destrutiva: fundo cheio, texto claro (4,8:1) */
   --color-error-pressed: #a82f2f;

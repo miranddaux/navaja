@@ -13,9 +13,12 @@ const VARIANTES = {
   // Sobre superfície verde de sucesso: verde cheio + texto escuro (7,6:1).
   success:
     "text-button bg-ok border border-ok-pressed text-bg hover:brightness-110 active:bg-ok-pressed active:brightness-100 disabled:bg-surface-3 disabled:border-line disabled:text-text-off disabled:brightness-100",
-  // Segunda ação dentro de painel verde: contorno verde + texto claro (nunca cinza sobre verde).
+  // Ação principal em painel verde com ícone e texto brancos: verde mais escuro para dar 5:1 com o branco.
+  successSolid:
+    "text-button bg-ok-strong border border-ok text-text hover:brightness-110 active:bg-ok-deep active:brightness-100 disabled:bg-surface-3 disabled:border-line disabled:text-text-off disabled:brightness-100",
+  // Segunda ação em painel verde: contorno verde, texto branco e um fundo verde bem leve (nunca cinza sobre verde).
   successOutline:
-    "text-button border border-ok bg-transparent text-text hover:bg-ok/10 active:bg-ok/20 disabled:border-line disabled:text-text-off",
+    "text-button border border-ok bg-ok/10 text-text hover:bg-ok/20 active:bg-ok/25 disabled:border-line disabled:bg-transparent disabled:text-text-off",
   // Confirmação destrutiva: vermelho cheio + texto claro (4,8:1).
   dangerSolid:
     "text-button bg-error-strong border border-error-pressed text-text hover:brightness-110 active:bg-error-pressed active:brightness-100 disabled:bg-surface-3 disabled:border-line disabled:text-text-off disabled:brightness-100",
@@ -30,7 +33,7 @@ const VARIANTES = {
 // Todos os botões têm a MESMA altura (40px). `size` é aceito só por compatibilidade.
 // A área de toque real é 48px (pseudo-elemento invisível), acima dos 44px recomendados.
 const ALTURA = "h-10";
-const PX_PADRAO = { primary: "px-4", secondary: "px-4", danger: "px-4", success: "px-4", successOutline: "px-4", dangerSolid: "px-4", dangerOutline: "px-4", ghost: "px-2" } as const;
+const PX_PADRAO = { primary: "px-4", secondary: "px-4", danger: "px-4", success: "px-4", successSolid: "px-4", successOutline: "px-4", dangerSolid: "px-4", dangerOutline: "px-4", ghost: "px-2" } as const;
 
 type Estilo = { variant?: keyof typeof VARIANTES; size?: "sm" | "md" | "lg"; className?: string };
 

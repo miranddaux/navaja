@@ -1,18 +1,20 @@
 import { BookingForm } from "@/components/agenda/BookingForm";
 import { MinhaReserva } from "@/components/agenda/MinhaReserva";
 import { ButtonLink } from "@/components/Button";
-import { catalog } from "@/lib/agenda-server";
+import { catalog, logoPublico } from "@/lib/agenda-server";
 import { dayInShop } from "@/lib/agenda";
 import { waLink } from "@/lib/whatsapp";
 
 export default async function PublicShop({ params, searchParams }: PageProps<"/b/[slug]">) {
   const { slug } = await params;
   const { estilo } = await searchParams;
-  const shop = await catalog(slug);
+  const [shop, logo] = await Promise.all([catalog(slug), logoPublico(slug).catch(() => null)]);
   // Vindo da prova virtual (?estilo=nevou): já seleciona o serviço que o barbeiro ligou a esse estilo.
   const inicial = typeof estilo === "string" ? shop.services.find((s) => s.style_id === estilo)?.id : undefined;
   return <main className="agenda-page max-w-md">
     <header className="flex flex-col items-center gap-2 text-center">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {logo && <img src={logo} alt="" className="size-20 rounded-full border border-line object-cover" />}
       <p className="text-card text-text-2">{shop.shop_name}</p>
       <h1 className="text-h1">Agendar horário</h1>
       <p className="text-body text-text-2">Escolha o serviço, o dia e o horário.</p>

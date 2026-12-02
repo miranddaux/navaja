@@ -4,7 +4,8 @@ import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/Button";
 import { ESTILOS, temFoto } from "@/lib/catalog";
 import { DEFAULT_CLOSES, DEFAULT_OPENS, brl, parsePrice, weekdays } from "@/lib/agenda";
-import { applyDefaultWeek, saveDay, saveService, type Saved } from "@/lib/agenda-client";
+import { applyDefaultWeek, saveDay, saveLogo, saveService, type Saved } from "@/lib/agenda-client";
+import { FotoBarbearia } from "@/components/FotoBarbearia";
 
 type Estado = { tipo: "parado" | "salvando" | "salvo" | "erro"; msg?: string };
 
@@ -204,4 +205,10 @@ export function Servicos({ shopId, inicial }: { shopId: string; inicial: Service
       {erro && <p role="alert" className="agenda-erro">{erro}</p>}
     </div>
   </div>;
+}
+
+/* ───────── Foto da barbearia (aparece na página do cliente) ───────── */
+
+export function FotoConfig({ shopId, inicial }: { shopId: string; inicial: string | null }) {
+  return <FotoBarbearia inicial={inicial} aoSalvar={async url => (await saveLogo(shopId, url)).ok} />;
 }

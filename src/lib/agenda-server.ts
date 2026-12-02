@@ -10,7 +10,7 @@ export const ownShop = cache(async () => {
   if (!userId) redirect("/login");
   const { data: shop, error } = await db
     .from("barbershops")
-    .select("id,name,slug")
+    .select("id,name,slug,logo_url")
     .eq("owner_id", userId)
     .maybeSingle();
   if (error) throw new Error("Falha ao consultar barbearia");
@@ -25,4 +25,12 @@ export async function catalog(slug: string): Promise<Catalog> {
   if (error) throw new Error("Falha ao consultar serviços");
   if (!data) notFound();
   return data;
+}
+
+/** Foto da barbearia para a página pública (vem da função pública da prova virtual). */
+export async function logoPublico(slug: string): Promise<string | null> {
+  if (!/^[a-z0-9-]{3,40}$/.test(slug)) return null;
+  const db = await createClient();
+  const { data } = await db.rpc("barbearia_publica", { p_slug: slug }).maybeSingle<{ logo_url: string | null }>();
+  return data?.logo_url ?? null;
 }

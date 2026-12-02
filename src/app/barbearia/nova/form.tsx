@@ -10,6 +10,7 @@ import {
   validarNome, validarSlugFormato, validarTelefone, type Estado,
 } from "@/lib/validate";
 import { DEFAULT_CLOSES, DEFAULT_OPENS, parsePrice, weekdays } from "@/lib/agenda";
+import { FotoBarbearia } from "@/components/FotoBarbearia";
 import { criarBarbearia } from "./actions";
 
 // Valores que já vêm prontos: quem só quer começar toca em "Criar barbearia" e edita depois em Configurações.
@@ -31,6 +32,7 @@ export default function FormBarbearia() {
   const [wpp, setWpp] = useState("");
   const [disp, setDisp] = useState<"idle" | "checando" | "livre" | "ocupado" | "falhou">("idle");
   const reqId = useRef(0);
+  const [foto, setFoto] = useState<string | null>(null);
   const [dias, setDias] = useState<number[]>([1, 2, 3, 4, 5, 6]);
   const [abre, setAbre] = useState(DEFAULT_OPENS);
   const [fecha, setFecha] = useState(DEFAULT_CLOSES);
@@ -113,11 +115,17 @@ export default function FormBarbearia() {
           placeholder="(17) 99999-8888" value={wpp} onChange={(v) => setWpp(mascaraTelefone(v))} estado={vWpp}
           ajuda={'Os clientes podem falar com a barbearia por esse número.'} />
         <input type="hidden" name="pre" value={pre} />
+        <input type="hidden" name="foto" value={foto ?? ""} />
 
         <section className="flex flex-col gap-4 border-t border-line pt-6" aria-labelledby="pre-agenda">
           <div className="flex flex-col gap-1">
             <h2 id="pre-agenda" className="text-h3">Deixe a agenda pronta <span className="text-body-sm font-normal text-text-3">(opcional)</span></h2>
             <p className="text-body-sm text-text-2">Já preenchemos o mais comum. Mude o que quiser; depois dá para editar tudo em Configurações.</p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <p className="text-label text-text">Foto (opcional)</p>
+            <FotoBarbearia onMudar={setFoto} />
           </div>
 
           <fieldset className="flex min-w-0 flex-col gap-2">

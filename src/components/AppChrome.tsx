@@ -25,7 +25,7 @@ export async function AppChrome({ children }: { children: ReactNode }) {
       </a>
       <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur print:hidden">
         <div className="flex h-16 w-full items-center justify-between gap-4 px-4 md:px-8">
-          <Logo tamanho={30} />
+          <Logo tamanho={26} />
           <AppNavComDono itens={itens} variante="topo" promessa={dono} />
         </div>
       </header>

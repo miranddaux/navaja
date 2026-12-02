@@ -5,7 +5,7 @@ import { Button } from "./Button";
 import { IconCheck, IconCopiar } from "./Icons";
 import { useToast } from "./Toast";
 
-export function CopyButton({ texto, rotulo = "Copiar link", className = "", variant = "secondary" }: { texto: string; rotulo?: string; className?: string; variant?: "secondary" | "success" }) {
+export function CopyButton({ texto, rotulo = "Copiar link", className = "", variant = "secondary" }: { texto: string; rotulo?: string; className?: string; variant?: "secondary" | "successSolid" }) {
   const [copiado, setCopiado] = useState(false);
   const toast = useToast();
 

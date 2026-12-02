@@ -18,9 +18,14 @@ export async function criarBarbearia(_: EstadoForm, formData: FormData): Promise
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) return { erro: "O endereço do link tem caracteres inválidos." };
   if (!/^[0-9]{10,11}$/.test(whatsapp)) return { erro: "Confira o WhatsApp com DDD." };
 
+  // Foto opcional: só aceitamos endereço da nossa própria pasta pública, dentro da pasta do usuário.
+  const foto = String(formData.get("foto") ?? "");
+  const prefixoFoto = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/barbearia/${user.id}/`;
+  const logo_url = foto.startsWith(prefixoFoto) && foto.length < 400 ? foto : null;
+
   const { data: nova, error } = await supabase
     .from("barbershops")
-    .insert({ owner_id: user.id, name, slug, whatsapp: `55${whatsapp}` })
+    .insert({ owner_id: user.id, name, slug, whatsapp: `55${whatsapp}`, logo_url })
     .select("id")
     .single();
   if (error || !nova) {
