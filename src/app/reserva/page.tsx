@@ -3,7 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button, ButtonLink } from "@/components/Button";
 import { CopyButton } from "@/components/CopyButton";
 import { createClient } from "@/lib/supabase/client";
-import { dateLabel } from "@/lib/agenda";
+import { dateLabel, podeCancelar } from "@/lib/agenda";
 import { waLink } from "@/lib/whatsapp";
 import { esquecerReserva } from "@/lib/minhas-reservas";
 
@@ -48,7 +48,7 @@ function ReceiptDetails({ token }: { token: string }) {
         .maybeSingle<Receipt>();
       if (!live) return;
       setReceipt(data);
-      setCanCancel(Boolean(data && Date.parse(data.starts_at) > Date.now()));
+      setCanCancel(Boolean(data && podeCancelar(data.starts_at)));
       setMessage(error ? "Falha ao consultar a reserva." : data ? "" : "Reserva não encontrada.");
     }
     void load().catch(() => {
@@ -65,9 +65,9 @@ function ReceiptDetails({ token }: { token: string }) {
       if (error) setMessage("Falha ao cancelar. Tente novamente.");
       else {
         setConfirm(false);
-        esquecerReserva(token);
+        if (data) esquecerReserva(token);
         setVersion((v) => v + 1);
-        if (!data) setMessage("Confira a situação da reserva.");
+        if (!data) setMessage("Não foi possível cancelar: faltam menos de 2 horas. Fale com a barbearia.");
       }
     } catch {
       setMessage("Confira sua conexão e tente cancelar novamente.");
@@ -136,6 +136,9 @@ function ReceiptDetails({ token }: { token: string }) {
                 ) : (
                   <div className="flex justify-center"><Button variant="ghost" onClick={() => setConfirm(true)}>Cancelar reserva</Button></div>
                 ))}
+              {!canCancel && Date.parse(receipt.starts_at) > new Date().getTime() && (
+                <p className="text-center text-body-sm text-text-2">Faltam menos de 2 horas. Para cancelar ou remarcar, fale com a barbearia pelo WhatsApp.</p>
+              )}
             </div>
           )}
         </>

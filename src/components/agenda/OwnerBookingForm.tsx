@@ -42,7 +42,7 @@ export function OwnerBookingForm({ services, dia, hora, servicoInicial, nomeInic
         ? await db.rpc("agenda_owner_update", { p_id: edicao.id, p_start: inicio, p_service: servico, p_name: nome.trim(), p_notes: notas })
         : await db.rpc("agenda_owner_book", { p_service: servico, p_start: inicio, p_name: nome.trim(), p_phone: fone ? "55" + soDigitos(fone) : null, p_notes: notas || null });
       if (r.error || (edicao && !r.data)) { setErro(msg(r.error)); return; }
-      router.push(`/agenda?dia=${data}`);
+      router.push(edicao ? `/agenda/${edicao.id}?alterado=1` : `/agenda?dia=${data}`);
       router.refresh();
     } catch { setErro("Confira sua conexão e tente de novo."); }
     finally { setBusy(false); }

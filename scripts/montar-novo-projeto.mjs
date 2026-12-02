@@ -8,6 +8,7 @@ export const ORDEM = [
   "supabase/migrations/20261201000200_catalogo_unico.sql",
   "supabase/migrations/20261201000300_endurece_liberar_pendentes.sql",
   "supabase/migrations/20261201000400_agenda_dono.sql",
+  "supabase/migrations/20261202000100_cancelamento_2h.sql",
   "supabase/novo-projeto/90-permissoes.sql",
   "supabase/novo-projeto/99-dados-iniciais.sql",
 ];

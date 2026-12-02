@@ -109,3 +109,9 @@ O mesmo `Logo` (navalha + NAVAJA) aparece: no topo do app logado (`AppChrome`), 
 - Cliente não tem conta: o **link privado da reserva** (`/reserva#<token>`, token só no hash) é o acesso dele para ver e cancelar. O app também guarda o token **no aparelho** (`src/lib/minhas-reservas.ts`) e `/b/<slug>` mostra "Seu horário marcado" (`MinhaReserva`) com "Ver ou cancelar". Depois de cancelar, a tela oferece "Avisar a barbearia pelo WhatsApp". O barbeiro não recebe notificação: vê o horário cancelado apagado/riscado na lista do dia.
 - Dar baixa: cartão que já passou (Pendente) mostra **Veio / Faltou** na própria lista (`baixa-rapida.tsx`, 1 toque). Editar, remarcar e cancelar ficam na tela do agendamento (`/agenda/[id]`).
 - Pendente de decisão: janela de cancelamento (hoje o cliente cancela até o horário começar) e aviso automático ao barbeiro (push do PWA).
+
+## Regras novas (02/12)
+- **Cancelamento do cliente**: só até **2 horas antes** (`agenda_cancel`, migration 20261202000100; UI em `podeCancelar`). Dentro do prazo, "Falar com a barbearia" (WhatsApp). O barbeiro cancela a qualquer momento.
+- **Aviso ao cliente**: quando o barbeiro cancela ou remarca, a tela do agendamento oferece "Avisar no WhatsApp" com a mensagem pronta (não há aviso automático ainda).
+- **Mês**: tocar num dia mostra a lista de clientes do dia embaixo do calendário (sem trocar de tela), com "Abrir o dia" e "Adicionar".
+- Checklist de lançamento em `docs/lancamento-mvp.md`.

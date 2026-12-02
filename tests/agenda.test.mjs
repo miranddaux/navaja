@@ -60,6 +60,7 @@ before(async () => {
     "supabase/migrations/20261201000100_agenda.sql",
     "supabase/migrations/20261201000200_catalogo_unico.sql",
     "supabase/migrations/20261201000400_agenda_dono.sql",
+    "supabase/migrations/20261202000100_cancelamento_2h.sql",
   ]) {
     await db.query(await readFile(file, "utf8"));
   }
@@ -291,4 +292,25 @@ test("dono adiciona, remarca, conclui e não deixa dois clientes no mesmo horár
   assert.equal((await other.query("select agenda_owner_set_status($1,'completed') ok", [second])).rows[0].ok, false);
   assert.equal((await other.query("select agenda_owner_update($1,$2,$3,'X Y',null) ok", [id, t2, svc]).catch(() => ({ rows: [{ ok: false }] }))).rows[0].ok, false);
   assert.equal(await anon.query("select agenda_owner_book($1,$2,'Fulano')", [svc, t0]).then(() => "ok", (e) => e.code), "42501");
+});
+
+test("cliente só cancela com mais de 2 horas de antecedência; o barbeiro cancela até o início", async () => {
+  const dono2 = randomUUID();
+  await db.query("insert into auth.users values ($1)", [dono2]);
+  const loja = (await db.query("insert into barbershops(owner_id,name,slug,whatsapp) values ($1,'Prazo','prazo','5517999999999') returning id", [dono2])).rows[0].id;
+  const svc = (await db.query("insert into agenda_services(shop_id,name,minutes) values ($1,'Corte',30) returning id", [loja])).rows[0].id;
+  const novo = async (minutosAteOInicio) => {
+    const token = randomUUID();
+    const inicio = new Date(Date.now() + minutosAteOInicio * 60000);
+    const id = (await db.query(
+      "insert into agenda_bookings(shop_id,service_id,service_name,starts_at,ends_at,customer_name,phone,token_hash) values ($1,$2,'Corte',$3,$4,'Cliente Prazo','5517999999999',sha256(uuid_send($5::uuid))) returning id",
+      [loja, svc, inicio, new Date(inicio.valueOf() + 30 * 60000), token]).then(r => r.rows)).at(0).id;
+    return { token, id };
+  };
+  const perto = await novo(90);
+  assert.equal((await anon.query("select agenda_cancel($1) ok", [perto.token])).rows[0].ok, false, "faltando 1h30 o cliente não cancela");
+  const longe = await novo(24 * 60 + 600);
+  assert.equal((await anon.query("select agenda_cancel($1) ok", [longe.token])).rows[0].ok, true, "faltando mais de 2h o cliente cancela");
+  const dono = await connect("authenticated", dono2);
+  assert.equal((await dono.query("select agenda_owner_cancel($1) ok", [perto.id])).rows[0].ok, true, "o barbeiro cancela mesmo faltando pouco");
 });

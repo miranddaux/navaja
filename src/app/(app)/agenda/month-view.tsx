@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { IconChevron } from "@/components/Icons";
-import { addMonths, dayNumber, monthGrid, monthOf, monthTitle, needsAttention, weekdayOf, type Booking } from "@/lib/agenda";
+import { Avatar, StatusChip } from "@/components/agenda/ui";
+import { ButtonLink } from "@/components/Button";
+import { addMonths, clock, dayLabel, dayNumber, monthGrid, monthOf, monthTitle, needsAttention, weekdayOf, type Booking } from "@/lib/agenda";
 
 const cab = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
 const seta = "flex size-[44px] items-center justify-center rounded-md border border-line bg-surface text-text transition hover:bg-surface-3 active:scale-95";
@@ -30,7 +32,7 @@ export function MonthView({ day, today, bookings, openDays }: { day: string; tod
           const items = (byDay.get(d) ?? []).filter(b => !b.cancelled_at);
           const sel = d === day;
           const closed = !openDays.has(weekdayOf(d));
-          return <Link key={d} href={`/agenda?dia=${d}`} aria-current={sel ? "date" : undefined}
+          return <Link key={d} href={`/agenda?vista=mes&dia=${d}`} aria-current={sel ? "date" : undefined}
             aria-label={`${dayNumber(d)}${d === today ? ", hoje" : ""}${items.length ? `, ${items.length} ${items.length === 1 ? "agendamento" : "agendamentos"}` : ""}${closed ? ", sem expediente" : ""}`}
             className="flex h-[52px] flex-col items-center justify-start gap-2 rounded-sm pt-0.5 transition active:scale-95">
             <span className={"flex size-[30px] items-center justify-center rounded-sm text-body " +
@@ -50,5 +52,34 @@ export function MonthView({ day, today, bookings, openDays }: { day: string; tod
       <span className="flex items-center gap-2"><span aria-hidden className="size-1.5 rounded-full bg-warn" />Falta dar baixa</span>
       <span className="line-through">Sem expediente</span>
     </p>
+    <DiaSelecionado day={day} items={(byDay.get(day) ?? []).slice().sort((a, b) => a.starts_at.localeCompare(b.starts_at))} />
+  </section>;
+}
+
+// Toque no dia = a lista do dia aparece aqui embaixo, sem trocar de tela: todos os clientes do dia, em ordem.
+function DiaSelecionado({ day, items }: { day: string; items: Booking[] }) {
+  const ativos = items.filter(b => !b.cancelled_at).length;
+  return <section aria-label={`Agendamentos de ${dayLabel(day)}`} className="flex flex-col gap-4 border-t border-line pt-6">
+    <div className="flex flex-col gap-1">
+      <h3 className="text-h4">{dayLabel(day)}</h3>
+      <p className="text-body-sm text-text-2">{ativos ? `${ativos} ${ativos === 1 ? "agendamento" : "agendamentos"}` : "Nenhum agendamento"}</p>
+    </div>
+    {items.length > 0 && <ul className="flex flex-col gap-2">
+      {items.map(b => <li key={b.id}><Link href={`/agenda/${b.id}`}
+        className={"flex min-h-[64px] items-center justify-between gap-2 rounded-sm border bg-surface px-4 py-3 transition hover:border-border-strong active:scale-[0.99] " + (b.cancelled_at ? "border-dashed border-line opacity-70" : "border-line")}>
+        <span className="flex min-w-0 items-center gap-2">
+          <Avatar name={b.customer_name} />
+          <span className="flex min-w-0 flex-col">
+            <span className={"truncate text-h4 " + (b.cancelled_at ? "line-through" : "")}>{b.customer_name}</span>
+            <span className="truncate text-body-sm text-text-2">{clock(b.starts_at)}–{clock(b.ends_at)} · {b.service_name}</span>
+          </span>
+        </span>
+        <StatusChip booking={b} />
+      </Link></li>)}
+    </ul>}
+    <div className="grid grid-cols-2 gap-2">
+      <ButtonLink href={`/agenda?dia=${day}`} variant="secondary" className="w-full">Abrir o dia</ButtonLink>
+      <ButtonLink href={`/agenda/nova?dia=${day}`} variant="secondary" className="w-full">Adicionar</ButtonLink>
+    </div>
   </section>;
 }

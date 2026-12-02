@@ -668,6 +668,19 @@ grant execute on function public.agenda_owner_book(uuid, timestamptz, text, text
   public.agenda_owner_set_status(uuid, text) to authenticated;
 commit;
 
+-- ===== supabase/migrations/20261202000100_cancelamento_2h.sql =====
+begin;
+-- Quem agenda só cancela sozinho até 2 horas antes. Depois disso fala com a barbearia (o barbeiro
+-- continua podendo cancelar a qualquer momento antes do início, por agenda_owner_cancel).
+create or replace function public.agenda_cancel(p_token uuid)
+returns boolean language sql security definer set search_path = '' as $$
+  with changed as (update public.agenda_bookings set cancelled_at = now()
+    where token_hash = sha256(uuid_send(p_token)) and cancelled_at is null
+      and starts_at > now() + interval '2 hours' returning 1)
+  select exists(select from changed)
+$$;
+commit;
+
 -- ===== supabase/novo-projeto/90-permissoes.sql =====
 -- PERMISSÕES das tabelas e funções da prova virtual. Tudo fechado e só abre o que o app usa
 -- (igual ao banco atual, mas SEM os privilégios TRUNCATE/REFERENCES/TRIGGER que o Supabase dava por padrão).

@@ -5,10 +5,10 @@ import { Button } from "@/components/Button";
 import { createClient } from "@/lib/supabase/client";
 import type { Status } from "@/lib/agenda";
 
-type Props = { id: string; day: string; status: Status; started: boolean; startLabel: string; past: boolean };
+type Props = { id: string; status: Status; started: boolean; startLabel: string; past: boolean };
 
 // Ações do Figma (tela 03): principal "Marcar como concluído"; abaixo "Cancelar" e "Não compareceu".
-export function Acoes({ id, day, status, started, startLabel, past }: Props) {
+export function Acoes({ id, status, started, startLabel, past }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [erro, setErro] = useState("");
@@ -27,7 +27,7 @@ export function Acoes({ id, day, status, started, startLabel, past }: Props) {
   const marcar = (s: "completed" | "no_show" | "open") =>
     chamar(s, () => db().rpc("agenda_owner_set_status", { p_id: id, p_status: s }), () => router.refresh());
   const cancelar = () =>
-    chamar("cancel", () => db().rpc("agenda_owner_cancel", { p_id: id }), () => { router.push(`/agenda?dia=${day}`); router.refresh(); });
+    chamar("cancel", () => db().rpc("agenda_owner_cancel", { p_id: id }), () => router.refresh());
 
   if (status === "cancelled") return <p className="agenda-card text-body-sm text-text-2">Este horário foi cancelado e já está livre na agenda.</p>;
   if (status !== "confirmed") return <div className="flex flex-col gap-2">

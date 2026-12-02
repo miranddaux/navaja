@@ -132,3 +132,7 @@ export function chipOf(b: Booking, now = Date.now()): Chip {
   if (s === "no_show") return { label: "Não compareceu", tone: "error" };
   return needsAttention(b, now) ? { label: "Pendente", tone: "warn" } : { label: "Confirmado", tone: "ok" };
 }
+
+/** Prazo para o cliente cancelar sozinho (igual à regra do banco, migration 20261202000100). */
+export const PRAZO_CANCELAR_MS = 2 * 60 * 60 * 1000;
+export const podeCancelar = (startsAt: string, agora = new Date().getTime()) => Date.parse(startsAt) - agora > PRAZO_CANCELAR_MS;
