@@ -69,7 +69,7 @@ export function OwnerBookingForm({ services, dia, hora, servicoInicial, edicao, 
         <label className="agenda-label">Horário<input className="agenda-input" type="time" step={300} value={horario} onChange={e => setHorario(e.target.value)} required /></label>
       </div>
       {atual && <p className="-mt-4 text-caption text-text-2">Dura {atual.minutes} min: termina {(() => { const [h, m] = horario.split(":").map(Number); const t = h * 60 + m + atual.minutes; return `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; })()}.</p>}
-      <label className="agenda-label">Observações <span className="font-normal text-text-3">(opcional)</span>
+      <label className="agenda-label"><span>Observações<span className="ml-1 font-normal text-text-3"> (opcional)</span></span>
         <textarea className="min-h-[84px] resize-none rounded-sm border border-line bg-surface p-4 text-body font-normal text-text transition placeholder:text-text-3 hover:border-border-strong focus:border-brand focus:shadow-[0_0_0_3px_rgba(196,137,74,0.18)]"
           rows={3} maxLength={500} value={notas} onChange={e => setNotas(e.target.value)} placeholder="Ex.: prefere degradê alto" />
       </label>
