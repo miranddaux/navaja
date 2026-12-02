@@ -145,11 +145,11 @@ export default function FluxoNevou(p: { slug: string; nome: string; precos: Reco
         </div>
         <p className="text-h3">
           {estilo.nome}
-          {preco && <span className="text-brand"> · {preco}</span>}
+          {preco && <span className="text-text-2"> · {preco}</span>}
         </p>
         <div className="flex flex-col gap-2">
-          {p.whatsapp && <Button onClick={quero}>Quero esse!</Button>}
-          <ButtonLink href={`/b/${p.slug}`} variant="secondary" size="md">Agendar horário</ButtonLink>
+          <ButtonLink href={`/b/${p.slug}?estilo=${estilo.id}`} size="md">Agendar horário</ButtonLink>
+          {p.whatsapp && <Button variant="secondary" onClick={quero}>Quero esse!</Button>}
           <div className="grid grid-cols-2 gap-2">
             <Button variant="secondary" size="md" onClick={compartilhar} className="px-4">Compartilhar</Button>
             <Button variant="secondary" size="md" onClick={salvar} className="px-4">Salvar</Button>
@@ -183,12 +183,12 @@ export default function FluxoNevou(p: { slug: string; nome: string; precos: Reco
               <button
                 type="button" key={e.id} onClick={() => setEstiloId(e.id)} aria-pressed={e.id === estiloId}
                 className={`flex min-h-[44px] items-center rounded-md border px-4 py-2 text-left text-body-sm transition ${
-                  e.id === estiloId ? "border-brand bg-surface-3 text-text" : "border-line bg-surface text-text-2 hover:text-text"
+                  e.id === estiloId ? "selecionado" : "border-line bg-surface text-text-2 hover:text-text"
                 }`}
               >
                 <span className="flex flex-col gap-1">
                   <span>{e.nome}</span>
-                  {p.precos[e.id] != null && <span className="text-h4 text-text">{brl(p.precos[e.id])}</span>}
+                  {p.precos[e.id] != null && <span className={`text-h4 ${e.id === estiloId ? "text-bg" : "text-text"}`}>{brl(p.precos[e.id])}</span>}
                 </span>
               </button>
             ))}
@@ -199,7 +199,7 @@ export default function FluxoNevou(p: { slug: string; nome: string; precos: Reco
         <div className="flex flex-col gap-4">
           <p className="text-h3"><span className="mr-3 inline-flex size-6 items-center justify-center rounded-full border border-brand-pressed bg-brand-subtle align-middle text-label text-brand">2</span>Seus dados</p>
           <div className="flex flex-col gap-6">
-          <Field id="nome" label="Seu nome" autoComplete="given-name" placeholder="Como te chamamos?" value={nome} onChange={setNome} estado={vNome} />
+          <Field id="nome" label="Seu nome" autoComplete="given-name" placeholder="Ex.: João Silva" value={nome} onChange={setNome} estado={vNome} />
           <Field id="wpp" label="Seu WhatsApp" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(17) 99999-8888"
             value={wpp} onChange={(v) => setWpp(mascaraTelefone(v))} estado={vWpp} ajuda="A barbearia fala com você por aqui." />
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ESTILOS } from "@/lib/catalog";
+import { ESTILOS, temFoto } from "@/lib/catalog";
 import type { Precos } from "@/lib/precos";
 import { limparPreco, validarPreco } from "@/lib/validate";
 import { Button } from "./Button";
@@ -40,7 +40,7 @@ export function PrecosEditor({ inicial = {} }: { inicial?: Precos }) {
       {GRUPOS.map((g) => (
         <fieldset key={g.id} className="flex flex-col gap-2">
           <legend className="mb-2 text-h4">{g.titulo}</legend>
-          {ESTILOS.filter((e) => e.categoria === g.id).map((e) => {
+          {ESTILOS.filter((e) => e.categoria === g.id && temFoto(e.id)).map((e) => {
             const estado = validarPreco(v[e.id]);
             return (
               <div key={e.id} className="flex items-center justify-between gap-4 rounded-md border border-line bg-surface-1 p-3">

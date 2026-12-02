@@ -1,41 +1,78 @@
 import Link from "next/link";
-import { Button, ButtonLink } from "@/components/Button";
-import { CopyButton } from "@/components/CopyButton";
-import { PageHeader } from "@/components/PageHeader";
+import { IconPlus } from "@/components/Icons";
 import { ownShop } from "@/lib/agenda-server";
-import { clock, dayInShop, offsetDay, validDay, zone } from "@/lib/agenda";
-import { waLink } from "@/lib/whatsapp";
-import { Cancel } from "./cancel";
+import { sessao } from "@/lib/supabase/server";
+import { dayInShop, headerDate, monthGrid, monthOf, offsetDay, validDay, weekOf, zone, type Booking } from "@/lib/agenda";
+import { AvisoCliente } from "./aviso-cliente";
+import { DayList } from "./day-list";
+import { FaltaPouco } from "./falta-pouco";
+import { MonthView } from "./month-view";
+import { WeekStrip } from "./week-strip";
+
+const COLUNAS = "id,starts_at,ends_at,service_id,service_name,customer_name,phone,cancelled_at,completed_at,no_show_at,notes,price";
+const tag = "flex h-10 items-center rounded-full px-4 text-caption transition";
 
 export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
-  const { shop, db } = await ownShop();
-  const { dia } = await searchParams;
-  const day = validDay(dia) ? dia : dayInShop();
-  const { data, error } = await db.from("agenda_bookings")
-    .select("id,starts_at,ends_at,service_name,customer_name,phone,cancelled_at").eq("shop_id", shop.id)
-    .gte("starts_at", day + " 00:00 " + zone).lt("starts_at", offsetDay(day, 1) + " 00:00 " + zone).order("starts_at");
-  const requestedAt = new Date().getTime();
-  if (error) throw new Error("Falha ao consultar agenda");
-  const path = "/b/" + shop.slug;
-  return <main className="agenda-page max-w-2xl">
-    <header><p className="text-card text-brand">{shop.name}</p><PageHeader titulo="Agenda diária" /></header>
-    <div className="flex flex-wrap gap-2"><ButtonLink href={"/agenda/nova?dia=" + day}>Novo agendamento</ButtonLink>
-      <ButtonLink href={path} variant="secondary">Ver página do cliente</ButtonLink>
-      <CopyButton texto={path} rotulo="Copiar link público" /></div>
-    <form className="flex flex-wrap items-end gap-2">
-      <label className="agenda-label">Dia da agenda<input key={day} className="agenda-input" type="date" name="dia" defaultValue={day} required /></label>
-      <Button size="md" variant="secondary">Ver dia</Button>
-      <Link className="p-2 text-brand underline" href="/agenda">Hoje</Link>
-    </form>
-    <section className="flex flex-col gap-4" aria-label="Agendamentos">
-      {!data.length && <div className="agenda-card"><p>Nenhum agendamento neste dia.</p>
-        <Link className="text-brand underline" href="/configuracao">Configurar serviços e expediente</Link></div>}
-      {data.map(b => <article key={b.id} className="agenda-card">
-        <p className="text-card text-brand">{clock(b.starts_at)} – {clock(b.ends_at)} · {b.cancelled_at ? "Cancelado" : "Confirmado"}</p>
-        <h2 className="text-h3">{b.customer_name}</h2><p>{b.service_name}</p>
-        {!b.cancelled_at && <a className="w-fit text-brand underline" rel="noreferrer" href={waLink(b.phone, "Olá! Aqui é da " + shop.name + ", sobre seu horário de " + clock(b.starts_at) + ".")}>Chamar no WhatsApp</a>}
-        {!b.cancelled_at && Date.parse(b.starts_at) > requestedAt && <Cancel id={b.id} />}
-      </article>)}
-    </section>
+  const { db } = await sessao();
+  const { dia, vista, aviso, id: avisoId } = await searchParams;
+  const today = dayInShop();
+  const day = validDay(dia) ? dia : today;
+  const mes = vista === "mes";
+  // Uma consulta só: a semana (faixa de dias) ou as 5–6 semanas do mês.
+  const grid = mes ? monthGrid(monthOf(day)) : null;
+  const from = grid ? grid[0][0] : weekOf(day)[0];
+  const to = offsetDay(grid ? grid[grid.length - 1][6] : weekOf(day)[6], 1);
+  // Tudo em paralelo (1 ida ao banco): o RLS já limita as linhas à barbearia de quem está logado.
+  const querAviso = (aviso === "alterado" || aviso === "cancelado") && typeof avisoId === "string" && /^[0-9a-f-]{36}$/.test(avisoId);
+  const [{ shop }, bookings, hours, ativos, avisado] = await Promise.all([
+    ownShop(),
+    db.from("agenda_bookings").select(COLUNAS)
+      .gte("starts_at", `${from} 00:00 ${zone}`).lt("starts_at", `${to} 00:00 ${zone}`).order("starts_at").returns<Booking[]>(),
+    db.from("agenda_hours").select("weekday,opens,closes"),
+    db.from("agenda_services").select("id", { count: "exact", head: true }).eq("active", true),
+    querAviso ? db.from("agenda_bookings").select(COLUNAS).eq("id", avisoId).maybeSingle<Booking>() : Promise.resolve(null),
+  ]);
+  if (bookings.error || hours.error || ativos.error) throw new Error("Falha ao consultar agenda");
+  const dow = new Date(day + "T12:00:00Z").getUTCDay();
+  const h = hours.data.find(x => x.weekday === dow);
+  const doDia = bookings.data.filter(b => new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(new Date(b.starts_at)) === day);
+  const busy = new Set(bookings.data.filter(b => !b.cancelled_at).map(b => new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(new Date(b.starts_at))));
+  const novo = `/agenda/nova?dia=${day}`;
+
+  return <main className="agenda-page max-w-md">
+    <h1 className="sr-only">Agenda</h1>
+    <header className="flex flex-col gap-6">
+      <Link href="/configuracao" aria-label={`${shop.name}: abrir configurações`} className="flex items-center gap-4 rounded-md transition active:opacity-80">
+        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xs border border-line bg-surface text-h4 text-text-2">{shop.name.trim()[0]?.toUpperCase()}</span>
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="truncate text-h3 font-medium">{shop.name}</span>
+          <span className="text-body text-text-2">{headerDate(day, today)}</span>
+        </span>
+      </Link>
+      {!mes && <WeekStrip day={day} today={today} busy={busy} />}
+    </header>
+
+    {avisado?.data && avisado.data.phone && (aviso === "cancelado") === !!avisado.data.cancelled_at && <AvisoCliente b={avisado.data} tipo={aviso as "alterado" | "cancelado"} shop={shop.name} voltar={`/agenda?dia=${day}${mes ? "&vista=mes" : ""}`} />}
+
+    {(!ativos.count || !hours.data.length) && <FaltaPouco temServico={!!ativos.count} temExpediente={hours.data.length > 0} />}
+
+    <div role="group" aria-label="Modo de visualização" className="mx-auto flex gap-4 rounded-full border border-line bg-surface p-2">
+      <Link href={`/agenda?dia=${mes ? day : today}`} aria-current={!mes ? "page" : undefined}
+        className={`${tag} ${!mes ? "border border-brand-pressed bg-brand text-bg" : "text-text-2 hover:text-text"}`}>Hoje</Link>
+      <Link href={`/agenda?vista=mes&dia=${day}`} aria-current={mes ? "page" : undefined}
+        className={`${tag} ${mes ? "border border-brand-pressed bg-brand text-bg" : "text-text-2 hover:text-text"}`}>Mês</Link>
+    </div>
+
+    {mes
+      ? <MonthView shopName={shop.name} day={day} today={today} bookings={bookings.data} openDays={new Set(hours.data.map(x => x.weekday))} />
+      : <DayList shopName={shop.name} day={day} items={doDia} isToday={day === today}
+        opens={h ? Number(h.opens.slice(0, 2)) : null} closes={h ? Math.ceil(Number(h.closes.slice(0, 2)) + Number(h.closes.slice(3, 5)) / 60) : null} />}
+
+    <div className="pointer-events-none sticky bottom-[calc(104px+env(safe-area-inset-bottom))] z-10 flex justify-end md:bottom-8">
+      <Link href={novo} aria-label="Novo agendamento"
+        className="pointer-events-auto relative flex size-[52px] items-center justify-center rounded-full border border-brand-pressed bg-brand text-bg shadow-[0_8px_16px_rgba(0,0,0,0.64)] transition hover:brightness-110 active:scale-95">
+        <IconPlus />
+      </Link>
+    </div>
   </main>;
 }

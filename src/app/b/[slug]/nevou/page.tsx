@@ -17,5 +17,9 @@ async function Conteudo({ params }: { params: PageProps<"/b/[slug]/nevou">["para
   const { data } = await supabase.rpc("barbearia_publica", { p_slug: slug });
   const b = data?.[0];
   if (!b) notFound();
-  return <FluxoNevou slug={slug} nome={b.name} precos={(b.precos ?? {}) as Record<string, number>} whatsapp={b.whatsapp} />;
+  // Catálogo único: o preço do serviço ligado ao estilo vale mais que a tabela antiga de preços.
+  const precos = { ...((b.precos ?? {}) as Record<string, number>) };
+  const { data: cat } = await supabase.rpc("agenda_catalog", { p_slug: slug }).maybeSingle<{ services: { style_id: string | null; price: number | string | null }[] }>();
+  for (const s of cat?.services ?? []) if (s.style_id && s.price != null) precos[s.style_id] = Number(s.price);
+  return <FluxoNevou slug={slug} nome={b.name} precos={precos} whatsapp={b.whatsapp} />;
 }

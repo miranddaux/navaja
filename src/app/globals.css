@@ -13,9 +13,11 @@
   --color-border-strong: #383838;
   --color-brand-subtle: #1e150a; /* fundo de item selecionado */
   --color-line: #2a2a2a; /* "neutral/border" */
-  --color-text: #f5f5f5;
-  --color-text-2: #888888;
-  --color-text-off: #444444;
+  --color-surface-4: #303030; /* hover / selecionado neutro */
+  --color-text: #f5f5f5; /* títulos e valores */
+  --color-text-2: #a8a8a8; /* descrições */
+  --color-text-3: #8a8a8a; /* metadados e placeholder (contraste ≥ 4,5:1 sobre surface) */
+  --color-text-off: #444444; /* desabilitado */
 
   /* Marca (caramelo) */
   --color-brand: #c4894a;
@@ -25,9 +27,17 @@
   --color-error: #d94f4f;
   --color-error-bg: #220d0d;
   --color-error-line: #3d1818;
-  --color-ok: #3d9a6a;
-  --color-ok-bg: #0d2218;
-  --color-ok-line: #1a3d2a;
+  --color-warn: #e8a030;
+  --color-warn-bg: #221608;
+  --color-warn-line: #3d2a0d;
+  --color-ok: #4fb383;
+  --color-ok-strong: #2f7d58; /* fundo de botão verde com texto branco (5:1) */
+  --color-ok-deep: #276a4a; /* o mesmo, pressionado */
+  --color-ok-pressed: #3c946b; /* botão de sucesso (fundo) pressionado */
+  --color-error-strong: #c53a3a; /* ação destrutiva: fundo cheio, texto claro (4,8:1) */
+  --color-error-pressed: #a82f2f;
+  --color-ok-bg: #0f2a1e;
+  --color-ok-line: #25533a;
 
   /* Raios: sm 8 · md 12 · lg 16 · full */
   --radius-sm: 8px;
@@ -40,16 +50,19 @@
 
 /* Escala tipográfica do Figma (Cabinet Grotesk) */
 @utility text-display { font-family: var(--font-display); font-weight: 800; font-size: 40px; line-height: 1.1; letter-spacing: -0.01em; text-transform: uppercase; }
-@utility text-h1 { font-size: 32px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; }
-@utility text-h2 { font-size: 24px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; }
-@utility text-h3 { font-size: 20px; line-height: 1.3; font-weight: 500; }
-@utility text-h4 { font-size: 16px; line-height: 1.4; font-weight: 700; }
+@utility text-h1 { font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+@utility text-h2 { font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
+@utility text-h3 { font-size: 20px; line-height: 1.3; font-weight: 600; }
+@utility text-h4 { font-size: 16px; line-height: 1.4; font-weight: 600; }
 @utility text-body { font-size: 16px; line-height: 1.6; font-weight: 400; }
 @utility text-body-sm { font-size: 14px; line-height: 1.5; font-weight: 400; }
-@utility text-card { font-size: 14px; line-height: 1.4; font-weight: 500; }
+@utility text-card { font-size: 14px; line-height: 1.4; font-weight: 600; }
 @utility text-caption { font-size: 12px; line-height: 1.3; font-weight: 400; }
 @utility text-label { font-size: 12px; line-height: 1.3; font-weight: 500; }
-@utility text-button { font-size: 16px; line-height: 1; font-weight: 500; }
+@utility text-button { font-size: 16px; line-height: 1; font-weight: 600; }
+@utility text-link-btn { font-size: 16px; line-height: 1; font-weight: 500; }
+/* ESTADO SELECIONADO (qualquer escolha: pílula, cartão, dia, horário, formato): caramelo cheio + borda pressed + texto escuro. */
+@utility selecionado { border-color: var(--color-brand-pressed); background-color: var(--color-brand); color: var(--color-bg); }
 
 html { background: var(--color-bg); }
 body {
@@ -75,9 +88,37 @@ input, textarea, select { font: inherit; }
 }
 
 
+/* Caixas de seleção e interruptores nativos na cor da marca */
+input[type="checkbox"], input[type="radio"] { accent-color: var(--color-brand); }
+
+/* Sanfonas (details/summary): sem seta padrão, com seta própria que gira ao abrir */
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: ""; width: 8px; height: 8px; margin-left: auto; flex-shrink: 0;
+  border-right: 2px solid var(--color-text-3); border-bottom: 2px solid var(--color-text-3);
+  transform: rotate(45deg); transition: transform .15s;
+}
+details[open] > summary::after { transform: rotate(-135deg); }
+
 @layer components {
-  .agenda-page { @apply mx-auto flex w-full flex-col gap-6 px-4 py-8; }
-  .agenda-card { @apply flex flex-col gap-2 rounded-lg border border-line bg-surface-1 p-4; }
-  .agenda-label { @apply flex flex-col gap-2 text-card text-text-2; }
-  .agenda-input { @apply min-h-12 min-w-0 rounded-sm border border-line bg-surface px-4 text-body text-text focus:border-brand; color-scheme: dark; }
+  .agenda-page { @apply mx-auto flex w-full flex-col gap-8 px-4 py-8; }
+  .agenda-card { @apply flex flex-col gap-4 rounded-md border border-line bg-surface-1 p-4; }
+  .agenda-label { @apply flex flex-col gap-2 text-card text-text; }
+  .agenda-input {
+    @apply h-12 min-w-0 rounded-sm border border-line bg-surface px-4 text-body font-medium text-text transition hover:border-border-strong focus:border-brand focus:shadow-[0_0_0_3px_rgba(196,137,74,0.18)];
+    color-scheme: dark;
+  }
+  /* Seta própria nos selects: mesma folga (16 px) que o texto tem na esquerda. */
+  select.agenda-input {
+    appearance: none;
+    padding-right: 48px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 16px;
+  }
+  /* Estados de texto: ajuda, erro e confirmação */
+  .agenda-erro { @apply rounded-sm border border-error-line bg-error-bg p-4 text-body-sm text-error; }
+  .agenda-ok { @apply rounded-sm border border-ok-line bg-ok-bg p-4 text-body-sm text-text; }
 }

@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Button } from "@/components/Button";
+import { Button, ButtonLink } from "@/components/Button";
 import { CopyButton } from "@/components/CopyButton";
+import { ConfirmarCancelamento } from "@/components/agenda/ConfirmarCancelamento";
 import { createClient } from "@/lib/supabase/client";
-import { dateLabel } from "@/lib/agenda";
+import { dateLabel, podeCancelar } from "@/lib/agenda";
 import { waLink } from "@/lib/whatsapp";
+import { esquecerReserva } from "@/lib/minhas-reservas";
 
 type Receipt = {
   shop_name: string;
@@ -47,7 +49,7 @@ function ReceiptDetails({ token }: { token: string }) {
         .maybeSingle<Receipt>();
       if (!live) return;
       setReceipt(data);
-      setCanCancel(Boolean(data && Date.parse(data.starts_at) > Date.now()));
+      setCanCancel(Boolean(data && podeCancelar(data.starts_at)));
       setMessage(error ? "Falha ao consultar a reserva." : data ? "" : "Reserva não encontrada.");
     }
     void load().catch(() => {
@@ -64,8 +66,9 @@ function ReceiptDetails({ token }: { token: string }) {
       if (error) setMessage("Falha ao cancelar. Tente novamente.");
       else {
         setConfirm(false);
+        if (data) esquecerReserva(token);
         setVersion((v) => v + 1);
-        if (!data) setMessage("Confira a situação da reserva.");
+        if (!data) setMessage("Não foi possível cancelar: faltam menos de 2 horas. Fale com a barbearia.");
       }
     } catch {
       setMessage("Confira sua conexão e tente cancelar novamente.");
@@ -73,60 +76,74 @@ function ReceiptDetails({ token }: { token: string }) {
       setBusy(false);
     }
   }
+  const ok = receipt && !receipt.cancelled;
   return (
     <main className="agenda-page max-w-md">
-      <h1 className="text-h1">
-        {receipt ? (receipt.cancelled ? "Reserva cancelada" : "Agendamento confirmado") : "Sua reserva"}
-      </h1>
+      <header className="flex flex-col items-center gap-4 text-center">
+        {receipt && (
+          <span aria-hidden className={`flex size-14 items-center justify-center rounded-full border ${ok ? "border-ok-line bg-ok-bg text-ok" : "border-line bg-surface-3 text-text-2"}`}>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d={ok ? "M5 12.5l4.5 4.5L19 7.5" : "M6 6l12 12M18 6L6 18"} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </span>
+        )}
+        <h1 className="text-h1">
+          {receipt ? (receipt.cancelled ? "Reserva cancelada" : "Agendamento confirmado") : "Sua reserva"}
+        </h1>
+      </header>
       {receipt && (
         <>
           <section className="agenda-card">
+            <p className="text-caption text-text-3">Barbearia</p>
             <h2 className="text-h3">{receipt.shop_name}</h2>
-            <p>{receipt.service_name}</p>
-            <p>{dateLabel(receipt.starts_at)} · Brasília</p>
+            <div className="flex flex-col gap-1">
+              <p className="text-h4">{receipt.service_name}</p>
+              <p className="text-body text-text-2">{dateLabel(receipt.starts_at)} · Brasília</p>
+            </div>
           </section>
+          {receipt.cancelled && receipt.whatsapp && (
+            <div className="flex flex-col gap-4">
+              <p className="text-center text-body text-text-2">O horário foi liberado. Se quiser, avise a barbearia.</p>
+              <ButtonLink href={waLink(receipt.whatsapp, "Olá! Precisei cancelar meu horário de " + receipt.service_name + " em " + dateLabel(receipt.starts_at) + ".")}
+                rel="noreferrer" target="_blank" variant="secondary">Avisar a barbearia pelo WhatsApp</ButtonLink>
+            </div>
+          )}
           {!receipt.cancelled && (
-            <>
-              <p>Guarde seu link privado para consultar ou cancelar este horário.</p>
-              <CopyButton texto={window.location.href} rotulo="Copiar link da reserva" />
-              {receipt.whatsapp && (
-                <a
-                  href={waLink(
-                    receipt.whatsapp,
-                    "Olá! Agendei " + receipt.service_name + " para " + dateLabel(receipt.starts_at) + ".",
-                  )}
-                  rel="noreferrer"
-                  className="text-brand underline"
-                >
-                  Conversar pelo WhatsApp
-                </a>
-              )}
+            <div className="flex flex-col gap-4">
+              <p className="text-center text-body text-text-2">Para ver ou cancelar este horário, volte a este link. Ele também fica salvo neste aparelho, na página da barbearia.</p>
+              <div className="flex flex-col gap-2">
+                <CopyButton texto={window.location.href} rotulo="Copiar link da reserva" className="w-full" />
+                {receipt.whatsapp && (
+                  <ButtonLink
+                    href={waLink(
+                      receipt.whatsapp,
+                      "Olá! Agendei " + receipt.service_name + " para " + dateLabel(receipt.starts_at) + ".",
+                    )}
+                    rel="noreferrer"
+                    target="_blank"
+                    variant="secondary"
+                  >
+                    Conversar pelo WhatsApp
+                  </ButtonLink>
+                )}
+              </div>
               {canCancel &&
                 (confirm ? (
-                  <div className="agenda-card">
-                    <p>Cancelar e liberar o horário?</p>
-                    <Button variant="danger" loading={busy} onClick={cancel}>
-                      Sim, cancelar
-                    </Button>
-                    <Button variant="ghost" disabled={busy} onClick={() => setConfirm(false)}>
-                      Manter reserva
-                    </Button>
-                  </div>
+                  <ConfirmarCancelamento ocupado={busy} onConfirmar={cancel} onManter={() => setConfirm(false)} />
                 ) : (
-                  <Button variant="secondary" onClick={() => setConfirm(true)}>
-                    Cancelar reserva
-                  </Button>
+                  <div className="flex justify-center"><Button variant="ghost" onClick={() => setConfirm(true)}>Cancelar reserva</Button></div>
                 ))}
-            </>
+              {!canCancel && Date.parse(receipt.starts_at) > new Date().getTime() && (
+                <p className="text-center text-body-sm text-text-2">Faltam menos de 2 horas. Para cancelar ou remarcar, fale com a barbearia pelo WhatsApp.</p>
+              )}
+            </div>
           )}
         </>
       )}
-      {message && <p role="alert">{message}</p>}
+      {message && <p role="alert" className="agenda-erro">{message}</p>}
       {!receipt &&
         (message ? (
           <Button onClick={() => setVersion((v) => v + 1)}>Consultar novamente</Button>
         ) : (
-          <p>Consultando…</p>
+          <p role="status" className="text-center text-body text-text-2">Consultando…</p>
         ))}
     </main>
   );

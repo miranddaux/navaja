@@ -1,23 +1,22 @@
 import "server-only";
 import { redirect, notFound } from "next/navigation";
-import { createClient } from "./supabase/server";
+import { cache } from "react";
+import { createClient, sessao } from "./supabase/server";
 import type { Catalog } from "./agenda";
 
-export async function ownShop() {
-  const db = await createClient();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
-  if (!user) redirect("/login");
+/** A barbearia de quem está logado. Uma consulta por requisição (login local + 1 ida ao banco). */
+export const ownShop = cache(async () => {
+  const { db, userId } = await sessao();
+  if (!userId) redirect("/login");
   const { data: shop, error } = await db
     .from("barbershops")
-    .select("id,name,slug")
-    .eq("owner_id", user.id)
+    .select("id,name,slug,logo_url")
+    .eq("owner_id", userId)
     .maybeSingle();
   if (error) throw new Error("Falha ao consultar barbearia");
   if (!shop) redirect("/barbearia/nova");
   return { db, shop };
-}
+});
 
 export async function catalog(slug: string): Promise<Catalog> {
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) notFound();
@@ -26,4 +25,12 @@ export async function catalog(slug: string): Promise<Catalog> {
   if (error) throw new Error("Falha ao consultar serviços");
   if (!data) notFound();
   return data;
+}
+
+/** Foto da barbearia para a página pública (vem da função pública da prova virtual). */
+export async function logoPublico(slug: string): Promise<string | null> {
+  if (!/^[a-z0-9-]{3,40}$/.test(slug)) return null;
+  const db = await createClient();
+  const { data } = await db.rpc("barbearia_publica", { p_slug: slug }).maybeSingle<{ logo_url: string | null }>();
+  return data?.logo_url ?? null;
 }
