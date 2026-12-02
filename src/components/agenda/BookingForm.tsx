@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../Button";
 import { Field } from "../Field";
+import { IconChevron } from "../Icons";
 import { ServicePicker } from "./ServicePicker";
 import { createClient } from "@/lib/supabase/client";
 import { clock, dayInShop, dayLabel, offsetDay, type Service } from "@/lib/agenda";
@@ -46,19 +47,48 @@ export function BookingForm({
 
 const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-// Faixa de 14 dias (1 toque) + "Outra data" para até 60 dias. Dia escolhido = pílula clara (mesmo padrão dos horários).
+// Faixa de 14 dias (1 toque) + "Outra data" para até 60 dias. Dia escolhido = estado selecionado do app.
+// Começa alinhada à grade (16 px à esquerda) e vaza só à direita: o dia cortado mostra que dá para rolar.
+// Pontinhos mostram em que "página" da faixa a pessoa está; no computador há setas, pois não há dedo.
 function DiaPicker({ day, today, onChange }: { day: string; today: string; onChange: (d: string) => void }) {
   const [outra, setOutra] = useState(false);
+  const faixa = useRef<HTMLDivElement>(null);
+  const [pagina, setPagina] = useState(0);
+  const [paginas, setPaginas] = useState(1);
   const dias = Array.from({ length: 14 }, (_, i) => offsetDay(today, i));
   const fora = !dias.includes(day);
+
+  useEffect(() => {
+    const el = faixa.current;
+    if (!el) return;
+    const medir = () => {
+      const total = Math.max(1, Math.ceil(el.scrollWidth / el.clientWidth - 0.05));
+      const sobra = el.scrollWidth - el.clientWidth;
+      setPaginas(total);
+      setPagina(sobra > 0 ? Math.round((el.scrollLeft / sobra) * (total - 1)) : 0);
+    };
+    medir();
+    el.addEventListener("scroll", medir, { passive: true });
+    window.addEventListener("resize", medir);
+    return () => { el.removeEventListener("scroll", medir); window.removeEventListener("resize", medir); };
+  }, []);
+  const rolar = (sentido: 1 | -1) => faixa.current?.scrollBy({ left: sentido * faixa.current.clientWidth * 0.8, behavior: "smooth" });
+  const seta = "hidden size-8 items-center justify-center rounded-full border border-line bg-surface text-text-2 transition hover:border-border-strong hover:text-text active:scale-95 md:flex";
+
   return (
-    <fieldset className="flex min-w-0 flex-col gap-2">
+    <fieldset className="relative flex min-w-0 flex-col gap-2">
       <legend className="mb-2 text-card text-text">Dia <span className="font-normal text-text-3">· {dayLabel(day)}</span></legend>
-      <div role="radiogroup" className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {paginas > 1 && (
+        <div className="absolute right-0 top-0 flex gap-2">
+          <button type="button" aria-label="Dias anteriores" onClick={() => rolar(-1)} className={seta}><IconChevron dir="left" /></button>
+          <button type="button" aria-label="Próximos dias" onClick={() => rolar(1)} className={seta}><IconChevron dir="right" /></button>
+        </div>
+      )}
+      <div ref={faixa} role="radiogroup" className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {dias.map((d, i) => {
           const dow = new Date(d + "T12:00:00Z").getUTCDay();
           return (
-            <label key={d} className="group relative flex h-[72px] w-11 shrink-0 cursor-pointer snap-start flex-col items-center justify-center gap-1 rounded-full border border-line bg-surface text-text-2 transition hover:border-border-strong has-checked:selecionado has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand active:scale-95">
+            <label key={d} className="relative flex h-[72px] w-11 shrink-0 cursor-pointer snap-start flex-col items-center justify-center gap-1 rounded-full border border-line bg-surface text-text-2 transition hover:border-border-strong has-checked:selecionado has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand active:scale-95">
               <input type="radio" name="dia" className="sr-only" checked={day === d} onChange={() => onChange(d)} />
               <span className="text-caption">{i === 0 ? "Hoje" : DIAS[dow]}</span>
               <span className="text-h4 leading-none">{Number(d.slice(8, 10))}</span>
@@ -66,6 +96,13 @@ function DiaPicker({ day, today, onChange }: { day: string; today: string; onCha
           );
         })}
       </div>
+      {paginas > 1 && (
+        <div aria-hidden className="flex justify-center gap-1.5">
+          {Array.from({ length: paginas }, (_, i) => (
+            <span key={i} className={`h-1.5 rounded-full transition-all duration-200 ${i === pagina ? "w-4 bg-brand" : "w-1.5 bg-border-strong"}`} />
+          ))}
+        </div>
+      )}
       <div className="mt-1 flex flex-col gap-2">
         {!outra && !fora ? (
           <button type="button" onClick={() => setOutra(true)} className="self-start text-link-btn text-text underline underline-offset-4 decoration-text-3 hover:decoration-text">Outra data</button>

@@ -27,6 +27,10 @@ export const ESTILOS: Estilo[] = [
   { id: "degrade", nome: "Degradê", descricao: "Clássico com transição suave.", categoria: "cortes", tom: "#6b5a4a", comprimento: ["curto", "medio"] },
   { id: "social", nome: "Social", descricao: "Corte limpo para o dia a dia.", categoria: "cortes", tom: "#58493c", comprimento: ["curto", "medio"] },
   { id: "zero", nome: "Raspado (zero)", descricao: "Máquina zero, bem limpo.", categoria: "cortes", tom: "#4a4a4a", comprimento: ["curto"] },
+  { id: "topete", nome: "Topete", descricao: "Volume no topo penteado para trás, laterais baixas.", categoria: "cortes", tom: "#5a4636", comprimento: ["medio", "longo"] },
+  { id: "undercut", nome: "Undercut", descricao: "Laterais bem curtas e topo mais longo, bem marcado.", categoria: "cortes", tom: "#4f4239", comprimento: ["medio"] },
+  { id: "americano", nome: "Americano", descricao: "Laterais afinadas e topo curto, prático e limpo.", categoria: "cortes", tom: "#52463c", comprimento: ["curto"] },
+  { id: "moicano", nome: "Moicano degradê", descricao: "Faixa central com laterais em degradê.", categoria: "cortes", tom: "#4a3d33", comprimento: ["medio"] },
   { id: "buzz", nome: "Buzz cut", descricao: "Máquina baixa, zero complicação.", categoria: "cortes", tom: "#4a3f35", comprimento: ["curto"] },
 ];
 
@@ -48,12 +52,12 @@ export const FORMATOS: { id: FormatoRosto; nome: string }[] = [
 
 // Sugestões por formato (ponto de partida: validar com os barbeiros e ajustar aqui).
 export const SUGESTOES: Record<FormatoRosto, string[]> = {
-  oval: ["nevou", "degrade", "social", "reflexo-alinhado"],
-  quadrado: ["degrade", "buzz", "nevou-barba", "loiro-pivete"],
-  redondo: ["reflexo-alinhado", "degrade", "loiro-pivete", "social"],
-  triangular: ["social", "loiro-pivete", "nevou-barba", "reflexo-alinhado"],
-  diamante: ["social", "nevou", "reflexo-alinhado", "degrade"],
-  coracao: ["social", "nevou-barba", "degrade", "buzz-platinado"],
+  oval: ["nevou", "degrade", "social", "reflexo-alinhado", "topete", "undercut"],
+  quadrado: ["degrade", "buzz", "nevou-barba", "loiro-pivete", "americano", "undercut"],
+  redondo: ["reflexo-alinhado", "degrade", "loiro-pivete", "social", "topete", "moicano"],
+  triangular: ["social", "loiro-pivete", "nevou-barba", "reflexo-alinhado", "topete", "undercut"],
+  diamante: ["social", "nevou", "reflexo-alinhado", "degrade", "undercut", "americano"],
+  coracao: ["social", "nevou-barba", "degrade", "buzz-platinado", "americano", "topete"],
 };
 
 /** Até 4 estilos para o formato: primeiro os sugeridos que têm foto; se faltar, completa com outros que têm foto. */

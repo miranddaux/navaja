@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button, Spinner } from "@/components/Button";
 import { Field } from "@/components/Field";
+import { Logo } from "@/components/Logo";
 import { createClient } from "@/lib/supabase/client";
 import {
   limparSlug, mascaraTelefone, slugify,
@@ -65,6 +66,7 @@ export default function FormBarbearia() {
 
   return (
     <main className="mx-auto flex w-full max-w-[448px] flex-1 flex-col gap-8 px-4 pb-12 pt-12">
+      <Logo />
       <div className="flex flex-col gap-2">
         <h1 className="text-h1">Sua barbearia</h1>
         <p className="text-body text-text-2">Crie o link que seus clientes vão usar para agendar.</p>

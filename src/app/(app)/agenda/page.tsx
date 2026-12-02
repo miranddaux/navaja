@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ButtonLink } from "@/components/Button";
 import { IconPlus } from "@/components/Icons";
 import { ownShop } from "@/lib/agenda-server";
 import { sessao } from "@/lib/supabase/server";
 import { dayInShop, headerDate, monthGrid, monthOf, offsetDay, validDay, weekOf, zone, type Booking } from "@/lib/agenda";
 import { DayList } from "./day-list";
+import { FaltaPouco } from "./falta-pouco";
 import { MonthView } from "./month-view";
 import { WeekStrip } from "./week-strip";
 
@@ -49,14 +49,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
       {!mes && <WeekStrip day={day} today={today} busy={busy} />}
     </header>
 
-    {(!ativos.count || !hours.data.length) && <section aria-labelledby="falta" className="agenda-card">
-      <h2 id="falta" className="text-h4">Falta pouco para receber agendamentos</h2>
-      <ol className="flex flex-col gap-2 text-body-sm text-text-2">
-        <li>{ativos.count ? "✓" : "1."} Cadastre um serviço (nome, duração e preço)</li>
-        <li>{hours.data.length ? "✓" : "2."} Defina o expediente da semana</li>
-      </ol>
-      <ButtonLink href="/configuracao" className="w-full">Configurar agora</ButtonLink>
-    </section>}
+    {(!ativos.count || !hours.data.length) && <FaltaPouco temServico={!!ativos.count} temExpediente={hours.data.length > 0} />}
 
     <div role="group" aria-label="Modo de visualização" className="mx-auto flex gap-4 rounded-full border border-line bg-surface p-2">
       <Link href={`/agenda?dia=${mes ? day : today}`} aria-current={!mes ? "page" : undefined}

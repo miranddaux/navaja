@@ -18,3 +18,13 @@ export function Logo({ tamanho = 24, className = "" }: { tamanho?: number; class
     </span>
   );
 }
+
+/** Rodapé das páginas públicas (cliente da barbearia): a marca da Navaja, igual ao resto do app. */
+export function RodapeMarca() {
+  return (
+    <footer className="flex flex-col items-center gap-2 px-4 pb-8 pt-4 text-caption text-text-3">
+      <span>Agenda feita com</span>
+      <Logo tamanho={18} />
+    </footer>
+  );
+}

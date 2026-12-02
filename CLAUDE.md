@@ -92,10 +92,15 @@ A prova virtual precisa de `GEMINI_API_KEY` no servidor (no Worker: `npx wrangle
 - **Ícones**: todos de uma biblioteca só (Tabler Icons, MIT; `src/components/Icons.tsx`) para ter a mesma grade e traço. Navegação inferior: colunas de largura igual, ícone 24 e rótulo no mesmo eixo.
 - **Serviço (`ServicePicker`)**: ≤6 cartões em 2 colunas; 7–8 lista em linhas com rolagem e resumo "Selecionado"; ≥9 também busca. Selecionado = borda caramelo + check + texto em contraste máximo. Cada seletor usa nome de rádio único (`useId`).
 - **Configurações > Serviços**: sanfona (um aberto por vez, só o primeiro começa aberto); fechada mostra a pista (nome, tempo, preço, "Escondido"); busca a partir de 9 serviços.
-- **Agendamento do cliente (`/b/<slug>`)**: faixa de 14 dias (1 toque) + "Outra data" (até 60 dias); horários em grade de 4 colunas iguais, agrupados em Manhã/Tarde/Noite. `fieldset` com rolagem lateral precisa de `min-w-0`.
+- **Agendamento do cliente (`/b/<slug>`)**: faixa de 14 dias (1 toque) + "Outra data" (até 60 dias); horários em grade de 4 colunas iguais, agrupados em Manhã/Tarde/Noite. Faixa de dias: pílulas 44×72, **alinhada à grade (scroll-padding 16 px)**, vaza só à direita, pontinhos de página (aria-hidden) e setas só no computador. `fieldset` com rolagem lateral precisa de `min-w-0`.
 
 ## Botão de arrastar (tela 0)
 `src/components/SwipeButton.tsx` + `Entrar.tsx`: bola com tesoura que corre para a direita (Figma). 85% do caminho confirma; soltar antes volta; toque sem arrastar mostra a dica; Enter/Espaço confirmam (acessibilidade). Usado em "Criar minha conta" na tela de boas-vindas (leva ao login).
 
 ## Conta e PWA
 Acesso sem senha (e-mail + código de 6 números): o código **cria a conta na primeira vez e entra nas seguintes** (`/login?modo=criar|entrar` muda só os textos). Instalado como PWA, a sessão fica no aparelho (cookie de longa duração do Supabase) e o app abre direto na agenda (`start_url=/agenda`; a boas-vindas só aparece deslogado). No iPhone o PWA instalado tem armazenamento separado do Safari: a pessoa entra de novo dentro do app, por isso o **código** (e não link) é o caminho certo.
+
+## Marca em todas as telas
+O mesmo `Logo` (navalha + NAVAJA) aparece: no topo do app logado (`AppChrome`), boas-vindas, login, cadastro da barbearia, termos/privacidade, 404 e erro; nas **páginas públicas do cliente** (`/b/*`, `/reserva`) vai no rodapé "Agenda feita com" (`RodapeMarca`, via `layout.tsx` de cada segmento) porque ali o destaque é o nome da barbearia. Nova tela com espaço para logo = usar `Logo`, nunca texto solto.
+## Catálogo: cortes novos (fotos pendentes)
+`topete`, `undercut`, `americano` e `moicano` já existem em `src/lib/catalog.ts` e nas sugestões por rosto, mas só aparecem no app quando houver `public/catalogo/<id>.jpg` (1080×1080). Faltam também `reflexo-alinhado` e `nevou-topete`.

@@ -108,7 +108,7 @@ export default function SemFoto(p: { slug: string; nome: string; precos: Record<
       <div className="flex flex-col gap-4">
         <p className="text-h3"><span className="mr-3 inline-flex size-6 items-center justify-center rounded-full border border-brand-pressed bg-brand-subtle align-middle text-label text-brand">2</span>Seus dados</p>
         <div className="flex flex-col gap-6">
-          <Field id="sf-nome" label="Seu nome" autoComplete="given-name" placeholder="Como te chamamos?" value={nome} onChange={setNome} estado={vNome} />
+          <Field id="sf-nome" label="Seu nome" autoComplete="given-name" placeholder="Ex.: João Silva" value={nome} onChange={setNome} estado={vNome} />
           <Field id="sf-wpp" label="Seu WhatsApp" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(17) 99999-8888"
             value={wpp} onChange={(v) => setWpp(mascaraTelefone(v))} estado={vWpp} ajuda="A barbearia fala com você por aqui." />
         </div>
