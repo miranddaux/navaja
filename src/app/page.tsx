@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
-import { createClient } from "@/lib/supabase/server";
+import { Logo } from "@/components/Logo";
+import { FUNDO_HERO } from "@/lib/marca";
+import { sessao } from "@/lib/supabase/server";
 
 export const metadata = { title: "Navaja · Agenda e prova virtual para barbeiros" };
 
@@ -12,17 +14,14 @@ export default function Home() {
 }
 
 async function Boas() {
-  const db = await createClient();
-  const { data: { user } } = await db.auth.getUser();
-  if (user) redirect("/agenda");
+  const { userId } = await sessao();
+  if (userId) redirect("/agenda");
   return (
-    <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col justify-end overflow-hidden px-4 pb-8">
-      {/* Foto de fundo opcional em public/hero.jpg; sem o arquivo, fica só o degradê de marca. */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-cover bg-center"
-        style={{ backgroundImage: "linear-gradient(180deg, rgba(10,10,10,0.25) 0%, #0a0a0a 62%), radial-gradient(120% 55% at 50% 0%, rgba(196,137,74,0.28), transparent 70%), url(/hero.jpg)" }} />
+    <main className="relative isolate mx-auto flex min-h-dvh w-full max-w-[430px] flex-col justify-end overflow-hidden px-4 pb-8">
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[#0a0a0a] bg-cover bg-top bg-no-repeat" style={{ backgroundImage: FUNDO_HERO }} />
       <div className="flex flex-col gap-10">
         <div className="flex flex-col gap-8">
-          <p aria-hidden className="uppercase tracking-[0.2em] text-text-2" style={{ fontFamily: "var(--font-display)", fontWeight: 700 }}>Navaja</p>
+          <Logo />
           <h1 className="text-display">Sua barbearia organizada, seus clientes encantados</h1>
           <div className="flex flex-col gap-2">
             <ButtonLink href="/login" className="w-full">Criar conta</ButtonLink>

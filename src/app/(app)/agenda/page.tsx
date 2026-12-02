@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
 import { IconPlus } from "@/components/Icons";
 import { ownShop } from "@/lib/agenda-server";
+import { sessao } from "@/lib/supabase/server";
 import { dayInShop, headerDate, monthGrid, monthOf, offsetDay, validDay, weekOf, zone, type Booking } from "@/lib/agenda";
 import { DayList } from "./day-list";
 import { MonthView } from "./month-view";
@@ -11,7 +12,7 @@ const COLUNAS = "id,starts_at,ends_at,service_id,service_name,customer_name,phon
 const tag = "flex h-10 items-center rounded-full px-4 text-caption transition";
 
 export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
-  const { shop, db } = await ownShop();
+  const { db } = await sessao();
   const { dia, vista } = await searchParams;
   const today = dayInShop();
   const day = validDay(dia) ? dia : today;
@@ -20,11 +21,13 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const grid = mes ? monthGrid(monthOf(day)) : null;
   const from = grid ? grid[0][0] : weekOf(day)[0];
   const to = offsetDay(grid ? grid[grid.length - 1][6] : weekOf(day)[6], 1);
-  const [bookings, hours, ativos] = await Promise.all([
-    db.from("agenda_bookings").select(COLUNAS).eq("shop_id", shop.id)
+  // Tudo em paralelo (1 ida ao banco): o RLS já limita as linhas à barbearia de quem está logado.
+  const [{ shop }, bookings, hours, ativos] = await Promise.all([
+    ownShop(),
+    db.from("agenda_bookings").select(COLUNAS)
       .gte("starts_at", `${from} 00:00 ${zone}`).lt("starts_at", `${to} 00:00 ${zone}`).order("starts_at").returns<Booking[]>(),
-    db.from("agenda_hours").select("weekday,opens,closes").eq("shop_id", shop.id),
-    db.from("agenda_services").select("id", { count: "exact", head: true }).eq("shop_id", shop.id).eq("active", true),
+    db.from("agenda_hours").select("weekday,opens,closes"),
+    db.from("agenda_services").select("id", { count: "exact", head: true }).eq("active", true),
   ]);
   if (bookings.error || hours.error || ativos.error) throw new Error("Falha ao consultar agenda");
   const dow = new Date(day + "T12:00:00Z").getUTCDay();
@@ -35,14 +38,14 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
 
   return <main className="agenda-page max-w-md">
     <h1 className="sr-only">Agenda</h1>
-    <header className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
+    <header className="flex flex-col gap-6">
+      <Link href="/configuracao" aria-label={`${shop.name}: abrir configurações`} className="flex items-center gap-4 rounded-md transition active:opacity-80">
         <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xs border border-line bg-surface text-h4 text-text-2">{shop.name.trim()[0]?.toUpperCase()}</span>
-        <div className="flex min-w-0 flex-col gap-1">
-          <p className="truncate text-h3 font-medium">{shop.name}</p>
-          <p className="text-body text-text-2">{headerDate(day, today)}</p>
-        </div>
-      </div>
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="truncate text-h3 font-medium">{shop.name}</span>
+          <span className="text-body text-text-2">{headerDate(day, today)}</span>
+        </span>
+      </Link>
       {!mes && <WeekStrip day={day} today={today} busy={busy} />}
     </header>
 

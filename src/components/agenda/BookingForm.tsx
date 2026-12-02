@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../Button";
 import { Field } from "../Field";
+import { ServicePicker } from "./ServicePicker";
 import { createClient } from "@/lib/supabase/client";
-import { brl, clock, dayInShop, dayLabel, offsetDay, type Service } from "@/lib/agenda";
+import { clock, dayInShop, dayLabel, offsetDay, type Service } from "@/lib/agenda";
 import { mascaraTelefone, soDigitos, validarTelefone } from "@/lib/validate";
 
 export function BookingForm({
@@ -34,16 +35,7 @@ export function BookingForm({
 
   return (
     <section className="flex max-w-md flex-col gap-6">
-      <label className="agenda-label">
-        Serviço
-        <select className="agenda-input pr-10" value={service} onChange={(e) => setService(e.target.value)}>
-          {services.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name} · {s.minutes} min{s.price != null ? " · " + brl(Number(s.price)) : ""}
-            </option>
-          ))}
-        </select>
-      </label>
+      <ServicePicker opcoes={services} valor={service} onChange={setService} />
       <label className="agenda-label">
         Dia
         <input

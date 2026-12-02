@@ -1,16 +1,16 @@
 import { notFound } from "next/navigation";
 import { OwnerBookingForm } from "@/components/agenda/OwnerBookingForm";
 import { PageHeader } from "@/components/PageHeader";
-import { ownShop } from "@/lib/agenda-server";
+import { sessao } from "@/lib/supabase/server";
 import { clock } from "@/lib/agenda";
 
 export default async function Editar({ params }: PageProps<"/agenda/[id]/editar">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const { db, shop } = await ownShop();
+  const { db } = await sessao();
   const [b, s] = await Promise.all([
     db.from("agenda_bookings").select("id,starts_at,service_id,customer_name,notes,cancelled_at").eq("id", id).maybeSingle(),
-    db.from("agenda_services").select("id,name,minutes,price,active").eq("shop_id", shop.id).order("name"),
+    db.from("agenda_services").select("id,name,minutes,price,active").order("name"),
   ]);
   const bk = b.data;
   if (!bk || bk.cancelled_at || s.error) notFound();

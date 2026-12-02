@@ -75,3 +75,12 @@ A prova virtual precisa de `GEMINI_API_KEY` no servidor (no Worker: `npx wrangle
 - Catálogo único: serviço pode ter `style_id` (Configurações > "Estilo da prova virtual"). O preço do serviço ligado ao estilo vale mais que `precos_estilos` (Estilos, prova virtual do cliente e sugestão por rosto). Vindo da prova virtual, `/b/<slug>?estilo=<id>` já seleciona o serviço.
 - A agenda mostra "Falta pouco para receber agendamentos" enquanto não houver serviço ativo e expediente.
 - Ainda fora: menu de 5 itens (Clientes, Portfólio — decisão: manter 3), sino de notificações, tela de Portfólio (não existe no Figma).
+
+## Velocidade (regra de arquitetura)
+- O banco está em **us-west-2 (Oregon)**: cada ida ao banco custa ~200 ms vindo do Brasil. Por isso: **login conferido localmente** (`getClaims`, chaves assimétricas) em `proxy.ts` e em `sessao()`/`ownShop()` (`src/lib/supabase/server.ts`, `agenda-server.ts`, 1x por requisição via `cache`); **consultas da página em paralelo** (o RLS já limita às linhas do dono, não precisa de `.eq("shop_id")`); checagem de "dono" não bloqueia a tela (`AppNavComDono`); **salvamentos das Configurações direto do navegador** (`src/lib/agenda-client.ts`, RLS + constraints), não por server action.
+- Testar velocidade só com `npm run build` + `npm run start` (o `npm run dev` compila cada tela na hora e engana).
+- Para ficar realmente rápido: mover o Supabase para **sa-east-1 (São Paulo)** antes do lançamento (projeto novo + migrations + dados; decisão do Miranda).
+
+## Marca
+`src/components/Logo.tsx` (`Logo` = símbolo da navalha + "NAVAJA" em Big Shoulders caixa alta espaçado; `Marca` = só o símbolo). Mesma marca no topo do app, boas-vindas e login; ícones do app em `public/icon.svg` e `icon-192/512.png` (gerados da mesma marca). Fundo das telas de entrada: `public/hero.jpg` + `FUNDO_HERO` (`src/lib/marca.ts`).
+- Escolha do serviço (`ServicePicker`): até 6 serviços = cartões (nome, tempo e valor, 1 toque); mais que isso = menu suspenso.

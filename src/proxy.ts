@@ -34,10 +34,9 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // getUser() valida o login no servidor do Supabase (mais seguro que getSession).
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() confere a assinatura do login localmente (sem ida ao servidor do Supabase) e renova o token vencido.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims ?? null;
 
   if (protegida && !user) {
     return NextResponse.redirect(new URL("/login", request.url));

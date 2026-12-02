@@ -30,9 +30,9 @@
   --color-warn: #e8a030;
   --color-warn-bg: #221608;
   --color-warn-line: #3d2a0d;
-  --color-ok: #3d9a6a;
-  --color-ok-bg: #0d2218;
-  --color-ok-line: #1a3d2a;
+  --color-ok: #4fb383;
+  --color-ok-bg: #0f2a1e;
+  --color-ok-line: #25533a;
 
   /* Raios: sm 8 · md 12 · lg 16 · full */
   --radius-sm: 8px;
@@ -104,5 +104,5 @@ details[open] > summary::after { transform: rotate(-135deg); }
   }
   /* Estados de texto: ajuda, erro e confirmação */
   .agenda-erro { @apply rounded-sm border border-error-line bg-error-bg p-4 text-body-sm text-error; }
-  .agenda-ok { @apply rounded-sm border border-ok-line bg-ok-bg p-4 text-body-sm text-ok; }
+  .agenda-ok { @apply rounded-sm border border-ok-line bg-ok-bg p-4 text-body-sm text-text; }
 }

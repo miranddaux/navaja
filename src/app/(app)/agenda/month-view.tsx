@@ -32,13 +32,13 @@ export function MonthView({ day, today, bookings, openDays }: { day: string; tod
           const closed = !openDays.has(weekdayOf(d));
           return <Link key={d} href={`/agenda?dia=${d}`} aria-current={sel ? "date" : undefined}
             aria-label={`${dayNumber(d)}${d === today ? ", hoje" : ""}${items.length ? `, ${items.length} ${items.length === 1 ? "agendamento" : "agendamentos"}` : ""}${closed ? ", sem expediente" : ""}`}
-            className="flex h-[44px] flex-col items-center justify-center gap-1 rounded-sm transition active:scale-95">
+            className="flex h-[52px] flex-col items-center justify-start gap-2 rounded-sm pt-0.5 transition active:scale-95">
             <span className={"flex size-[30px] items-center justify-center rounded-sm text-body " +
               (sel ? "bg-brand font-bold text-bg"
                 : !mine ? "text-text-off"
                   : closed ? "text-text-off line-through"
                     : items.length || d === today ? "text-text" : "text-text-2") + (d === today && !sel ? " ring-1 ring-text-3" : "")}>{dayNumber(d)}</span>
-            <span aria-hidden className="flex h-1 gap-0.5">
+            <span aria-hidden className="flex h-1 gap-1">
               {mine && items.slice(0, 3).map(b => <span key={b.id} className={"size-1 rounded-full " + (needsAttention(b, now) ? "bg-warn" : "bg-ok")} />)}
             </span>
           </Link>;

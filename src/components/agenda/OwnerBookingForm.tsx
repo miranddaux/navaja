@@ -3,8 +3,9 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button, ButtonLink } from "../Button";
 import { Field } from "../Field";
+import { ServicePicker } from "./ServicePicker";
 import { createClient } from "@/lib/supabase/client";
-import { brl, toInstant } from "@/lib/agenda";
+import { toInstant } from "@/lib/agenda";
 import { mascaraTelefone, soDigitos, validarTelefone } from "@/lib/validate";
 
 type Servico = { id: string; name: string; minutes: number; price: number | null };
@@ -59,11 +60,7 @@ export function OwnerBookingForm({ services, dia, hora, servicoInicial, nomeInic
       {!edicao && <Field id="fone" label="WhatsApp" opcional type="tel" inputMode="tel" placeholder="(17) 99999-8888" autoComplete="off"
         value={fone} onChange={v => setFone(mascaraTelefone(v))} estado={fone ? validarTelefone(fone) : undefined}
         ajuda="Com o WhatsApp você chama o cliente num toque. Sem ele, o horário fica só na agenda." />}
-      <label className="agenda-label">Serviço
-        <select className="agenda-input" value={servico} onChange={e => setServico(e.target.value)}>
-          {services.map(s => <option key={s.id} value={s.id}>{s.name} · {s.minutes} min{s.price !== null ? ` · ${brl(s.price)}` : ""}</option>)}
-        </select>
-      </label>
+      <ServicePicker opcoes={services} valor={servico} onChange={setServico} />
       <div className="grid grid-cols-2 gap-2">
         <label className="agenda-label">Data<input className="agenda-input" type="date" value={data} onChange={e => setData(e.target.value)} required /></label>
         <label className="agenda-label">Horário<input className="agenda-input" type="time" step={300} value={horario} onChange={e => setHorario(e.target.value)} required /></label>

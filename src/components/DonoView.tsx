@@ -18,18 +18,17 @@ export function DonoView({ d }: { d: PainelDono }) {
       </header>
 
       <section aria-label="Indicadores" className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">
-          <div className={`${card} col-span-2 flex flex-col gap-2 md:col-span-1`}>
+        <div className="grid grid-cols-2 gap-2 md:gap-4">
+          <div className={`${card} flex flex-col gap-2`}>
             <p className="text-caption text-text-2">Gerações hoje</p>
             <p className="text-h2">{d.hoje} <span className="text-body text-text-2">/ {d.teto}</span></p>
             <Progress valor={d.hoje} max={d.teto} rotulo="Uso do teto diário" />
-            <p className="text-caption text-text-2">Teto diário · custo hoje {brl(custoHoje)}</p>
+            <p className="text-caption text-text-2">Custo hoje {brl(custoHoje)}</p>
           </div>
           <div className={`${card} flex flex-col gap-2`}><p className="text-caption text-text-2">Gerações no mês</p><p className="text-h2">{d.mes}</p></div>
           <div className={`${card} flex flex-col gap-2`}><p className="text-caption text-text-2">Custo de IA no mês</p><p className="text-h2">{brl(custoMes)}</p><p className="text-caption text-text-2">estimado · {brl(d.custo_centavos / 100)} por imagem</p></div>
           <div className={`${card} flex flex-col gap-2`}><p className="text-caption text-text-2">Falhas no mês</p><p className={`text-h2 ${taxaFalha >= 10 ? "text-error" : ""}`}>{d.falhas_mes}</p><p className="text-caption text-text-2">{taxaFalha}% das tentativas</p></div>
         </div>
-        <p className="text-caption text-text-2">O custo por imagem e o teto diário ficam na tabela <code>app_settings</code> do Supabase.</p>
       </section>
 
       <section aria-labelledby="barbearias" className="flex flex-col gap-4">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense, use } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconAgenda, IconConfig, IconDono, IconEstilos } from "./Icons";
@@ -44,4 +45,15 @@ export function AppNav({ itens, variante }: { itens: NavItem[]; variante: "topo"
       </ul>
     </nav>
   );
+}
+
+const ITEM_DONO: NavItem = { href: "/dono", label: "Dono", icone: "dono" };
+
+function ComDono({ itens, variante, promessa }: { itens: NavItem[]; variante: "topo" | "base"; promessa: Promise<boolean> }) {
+  return <AppNav itens={use(promessa) ? [...itens, ITEM_DONO] : itens} variante={variante} />;
+}
+
+/** A tela não espera a checagem de "dono": o menu aparece já, e o item Dono entra quando a resposta chega. */
+export function AppNavComDono(p: { itens: NavItem[]; variante: "topo" | "base"; promessa: Promise<boolean> }) {
+  return <Suspense fallback={<AppNav itens={p.itens} variante={p.variante} />}><ComDono {...p} /></Suspense>;
 }

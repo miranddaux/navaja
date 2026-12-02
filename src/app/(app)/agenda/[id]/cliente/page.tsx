@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
 import { PageHeader } from "@/components/PageHeader";
 import { Avatar } from "@/components/agenda/ui";
-import { ownShop } from "@/lib/agenda-server";
+import { sessao } from "@/lib/supabase/server";
 import { brlFull, statusOf, type Booking } from "@/lib/agenda";
 
 const COLUNAS = "id,starts_at,ends_at,service_id,service_name,customer_name,phone,cancelled_at,completed_at,no_show_at,notes,price";
@@ -18,11 +18,11 @@ function Stat({ valor, rotulo }: { valor: string; rotulo: string }) {
 export default async function Cliente({ params }: PageProps<"/agenda/[id]/cliente">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const { db, shop } = await ownShop();
+  const { db } = await sessao();
   const { data: base } = await db.from("agenda_bookings").select(COLUNAS).eq("id", id).maybeSingle<Booking>();
   if (!base) notFound();
   const { data } = base.phone
-    ? await db.from("agenda_bookings").select(COLUNAS).eq("shop_id", shop.id).eq("phone", base.phone).order("starts_at", { ascending: false }).returns<Booking[]>()
+    ? await db.from("agenda_bookings").select(COLUNAS).eq("phone", base.phone).order("starts_at", { ascending: false }).returns<Booking[]>()
     : { data: [base] };
   const todas = data ?? [base];
   const agora = new Date().getTime();

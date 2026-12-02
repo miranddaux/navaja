@@ -6,10 +6,8 @@ import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
 import { createClient } from "@/lib/supabase/client";
 import { validarEmail } from "@/lib/validate";
-
-// Fundo da tela de acesso com o degradê de marca.
-const FUNDO =
-  "linear-gradient(180deg, rgba(10,10,10,0) 35%, #0a0a0a 78%), radial-gradient(120% 60% at 50% 0%, rgba(196,137,74,0.18), transparent 70%)";
+import { Logo } from "@/components/Logo";
+import { FUNDO_HERO } from "@/lib/marca";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -71,10 +69,10 @@ export default function LoginPage() {
   return (
     <main
       className="mx-auto flex w-full max-w-[448px] flex-1 flex-col justify-end gap-10 bg-cover bg-top bg-no-repeat px-4 pb-8 pt-16"
-      style={{ backgroundImage: FUNDO, backgroundColor: "#0a0a0a" }}
+      style={{ backgroundImage: FUNDO_HERO, backgroundColor: "#0a0a0a" }}
     >
       <div className="flex flex-col gap-4">
-        <p className="text-h3 text-brand">Navaja</p>
+        <Logo />
         <h1 className="text-display">Sua barbearia organizada, seus clientes encantados</h1>
       </div>
 

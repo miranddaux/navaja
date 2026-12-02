@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { IconAgenda, IconClock, IconEstilos, IconPrecos } from "@/components/Icons";
 import { Avatar, StatusChip } from "@/components/agenda/ui";
 import { ownShop } from "@/lib/agenda-server";
+import { sessao } from "@/lib/supabase/server";
 import { brlFull, clock, shortDate, statusOf, type Booking } from "@/lib/agenda";
 import { waLink } from "@/lib/whatsapp";
 import { Acoes } from "./acoes";
@@ -22,8 +23,8 @@ function Linha({ icone, rotulo, valor }: { icone: React.ReactNode; rotulo: strin
 export default async function Detalhe({ params }: PageProps<"/agenda/[id]">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const { db, shop } = await ownShop();
-  const { data: b } = await db.from("agenda_bookings").select(COLUNAS).eq("id", id).maybeSingle<Booking>();
+  const { db } = await sessao();
+  const [{ shop }, { data: b }] = await Promise.all([ownShop(), db.from("agenda_bookings").select(COLUNAS).eq("id", id).maybeSingle<Booking>()]);
   if (!b) notFound();
   // Histórico do cliente pelo WhatsApp (sem cadastro de cliente ainda).
   let visitas = 0, desde = "";
