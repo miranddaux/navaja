@@ -7,6 +7,7 @@ import { Field } from "../Field";
 import { IconChevron } from "../Icons";
 import { ServicePicker } from "./ServicePicker";
 import { createClient } from "@/lib/supabase/client";
+import { guardarReserva } from "@/lib/minhas-reservas";
 import { clock, dayInShop, dayLabel, offsetDay, type Service } from "@/lib/agenda";
 import { mascaraTelefone, soDigitos, validarTelefone } from "@/lib/validate";
 
@@ -190,6 +191,7 @@ function Times({
       } else if (error) {
         setMessage("Não foi possível confirmar. Confira os dados e tente novamente.");
       } else {
+        if (!manual) guardarReserva(slug, token);
         window.location.assign(manual ? "/agenda?dia=" + day : "/reserva#" + token);
       }
     } catch {

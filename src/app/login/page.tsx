@@ -8,7 +8,7 @@ import { Field } from "@/components/Field";
 import { createClient } from "@/lib/supabase/client";
 import { validarEmail } from "@/lib/validate";
 import { Logo } from "@/components/Logo";
-import { FUNDO_HERO } from "@/lib/marca";
+import { FUNDO_LOGIN } from "@/lib/marca";
 
 // Acesso sem senha: o código de 6 números cria a conta na primeira vez e entra nas seguintes (mesmo caminho).
 export default function LoginPage() {
@@ -76,7 +76,7 @@ function Login() {
   return (
     <main
       className="mx-auto flex w-full max-w-[448px] flex-1 flex-col justify-end gap-10 bg-cover bg-top bg-no-repeat px-4 pb-8 pt-16"
-      style={{ backgroundImage: FUNDO_HERO, backgroundColor: "#0a0a0a" }}
+      style={{ backgroundImage: FUNDO_LOGIN, backgroundColor: "#0a0a0a" }}
     >
       <div className="flex flex-col gap-4">
         <Logo />
@@ -97,8 +97,8 @@ function Login() {
         <div className="flex flex-col gap-6">
           <div role="status" className="flex flex-col gap-1 rounded-md border border-ok-line bg-ok-bg p-4">
             <p className="text-h4 text-ok">Código enviado</p>
-            <p className="text-body-sm text-text-2">
-              Enviamos 6 números para <strong className="text-text">{email.trim()}</strong>. Pode cair no spam.
+            <p className="text-body-sm text-text">
+              Enviamos 6 números para <strong className="font-bold text-text">{email.trim()}</strong>. Pode cair no spam.
             </p>
           </div>
           <Field

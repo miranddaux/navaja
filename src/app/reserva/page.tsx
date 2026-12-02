@@ -5,6 +5,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { createClient } from "@/lib/supabase/client";
 import { dateLabel } from "@/lib/agenda";
 import { waLink } from "@/lib/whatsapp";
+import { esquecerReserva } from "@/lib/minhas-reservas";
 
 type Receipt = {
   shop_name: string;
@@ -64,6 +65,7 @@ function ReceiptDetails({ token }: { token: string }) {
       if (error) setMessage("Falha ao cancelar. Tente novamente.");
       else {
         setConfirm(false);
+        esquecerReserva(token);
         setVersion((v) => v + 1);
         if (!data) setMessage("Confira a situação da reserva.");
       }
@@ -96,9 +98,16 @@ function ReceiptDetails({ token }: { token: string }) {
               <p className="text-body text-text-2">{dateLabel(receipt.starts_at)} · Brasília</p>
             </div>
           </section>
+          {receipt.cancelled && receipt.whatsapp && (
+            <div className="flex flex-col gap-4">
+              <p className="text-center text-body text-text-2">O horário foi liberado. Se quiser, avise a barbearia.</p>
+              <ButtonLink href={waLink(receipt.whatsapp, "Olá! Precisei cancelar meu horário de " + receipt.service_name + " em " + dateLabel(receipt.starts_at) + ".")}
+                rel="noreferrer" target="_blank" variant="secondary">Avisar a barbearia pelo WhatsApp</ButtonLink>
+            </div>
+          )}
           {!receipt.cancelled && (
             <div className="flex flex-col gap-4">
-              <p className="text-center text-body text-text-2">Guarde seu link privado para consultar ou cancelar este horário.</p>
+              <p className="text-center text-body text-text-2">Para ver ou cancelar este horário, volte a este link. Ele também fica salvo neste aparelho, na página da barbearia.</p>
               <div className="flex flex-col gap-2">
                 <CopyButton texto={window.location.href} rotulo="Copiar link da reserva" className="w-full" />
                 {receipt.whatsapp && (
