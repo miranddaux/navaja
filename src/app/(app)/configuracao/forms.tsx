@@ -94,7 +94,13 @@ export const MODELOS = [
   { name: "Corte + barba", minutes: 75, price: 70 },
 ] as const;
 
-function ServiceRow({ shopId, item, autoFocus }: { shopId: string; item: ServiceItem; autoFocus?: boolean }) {
+function Chevron({ aberto }: { aberto: boolean }) {
+  return <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={"shrink-0 text-text-3 transition-transform duration-200 " + (aberto ? "rotate-180" : "")}><path d="m6 9 6 6 6-6" /></svg>;
+}
+
+// Cada serviço é uma linha que abre e fecha: fechada mostra a "pista" (nome, tempo, preço, estado).
+function ServiceRow({ shopId, item, open, onToggle }: { shopId: string; item: ServiceItem; open: boolean; onToggle: () => void }) {
   const [id, setId] = useState(item.id);
   const [name, setName] = useState(item.name);
   const [minutes, setMinutes] = useState(item.minutes);
@@ -110,41 +116,58 @@ function ServiceRow({ shopId, item, autoFocus }: { shopId: string; item: Service
     run(() => saveService(shopId, { id, name: n, minutes: next.minutes ?? minutes, price: p, active: next.active ?? active, style_id: (next.style ?? style) || null }),
       r => { if (r.ok && r.id) setId(r.id); });
   }
-  return <li className={"agenda-card gap-4 " + (active ? "" : "opacity-70")}>
-    <div className="flex items-start gap-4">
-      <label className="agenda-label min-w-0 flex-1">Serviço
-        <input className={campo} value={name} maxLength={80} autoFocus={autoFocus} placeholder="Ex.: Pezinho"
+  const precoNum = parsePrice(price);
+  const pista = [`${minutes} min`, typeof precoNum === "number" ? brl(precoNum) : null].filter(Boolean).join(" · ");
+  const painel = `servico-${item.key}`;
+  return <li className={"overflow-hidden rounded-md border bg-surface-1 transition-colors " + (open ? "border-border-strong" : "border-line")}>
+    <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={painel}
+      className="flex min-h-16 w-full items-center gap-4 px-4 py-3 text-left transition hover:bg-surface active:bg-surface-3">
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className={"truncate text-h4 " + (active ? "text-text" : "text-text-2")}>{name.trim() || "Novo serviço"}</span>
+        <span className="truncate text-body-sm text-text-2">{pista}</span>
+      </span>
+      {!active && <span className="shrink-0 rounded-full border border-line bg-surface-3 px-3 py-1 text-caption text-text-2">Escondido</span>}
+      {!open && estado.tipo === "erro" && <span className="shrink-0 text-caption text-error">Erro</span>}
+      <Chevron aberto={open} />
+    </button>
+    <div id={painel} hidden={!open} className="flex flex-col gap-4 border-t border-line p-4">
+      <label className="agenda-label min-w-0">Serviço
+        <input className={campo} value={name} maxLength={80} autoFocus={open && !item.id} placeholder="Ex.: Pezinho"
           onChange={e => setName(e.target.value)} onBlur={() => salvar({})} />
       </label>
-    </div>
-    <div className="grid grid-cols-2 gap-2">
-      <label className="agenda-label">Duração
-        <select className={campo} value={minutes} onChange={e => { const v = Number(e.target.value); setMinutes(v); salvar({ minutes: v }); }}>
-          {[...new Set([...DURACOES, minutes])].sort((a, b) => a - b).map(m => <option key={m} value={m}>{m} min</option>)}
+      <div className="grid grid-cols-2 gap-2">
+        <label className="agenda-label">Duração
+          <select className={campo} value={minutes} onChange={e => { const v = Number(e.target.value); setMinutes(v); salvar({ minutes: v }); }}>
+            {[...new Set([...DURACOES, minutes])].sort((a, b) => a - b).map(m => <option key={m} value={m}>{m} min</option>)}
+          </select>
+        </label>
+        <label className="agenda-label">Preço (R$)
+          <input className={campo} inputMode="decimal" value={price} placeholder="Opcional" maxLength={9}
+            onChange={e => setPrice(e.target.value)} onBlur={() => salvar({})} />
+        </label>
+      </div>
+      <label className="agenda-label"><span>Estilo da prova virtual<span className="font-normal text-text-3"> (opcional)</span></span>
+        <select className={campo} value={style} onChange={e => { setStyle(e.target.value); salvar({ style: e.target.value }); }}>
+          <option value="">Nenhum</option>
+          {ESTILOS.filter(e => temFoto(e.id) || e.id === style).map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
         </select>
       </label>
-      <label className="agenda-label">Preço (R$)
-        <input className={campo} inputMode="decimal" value={price} placeholder="Opcional" maxLength={9}
-          onChange={e => setPrice(e.target.value)} onBlur={() => salvar({})} />
-      </label>
-    </div>
-    <label className="agenda-label"><span>Estilo da prova virtual<span className="font-normal text-text-3"> (opcional)</span></span>
-      <select className={campo} value={style} onChange={e => { setStyle(e.target.value); salvar({ style: e.target.value }); }}>
-        <option value="">Nenhum</option>
-        {ESTILOS.filter(e => temFoto(e.id) || e.id === style).map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
-      </select>
-    </label>
-    <div className="flex min-h-6 items-center gap-4">
-      <Switch on={active} label={`${name || "Serviço"}: ${active ? "disponível" : "indisponível"} para agendar`}
-        onChange={v => { setActive(v); if (id) salvar({ active: v }); }} />
-      <span className="text-body-sm flex-1 text-text-2">{active ? "Cliente pode agendar" : "Escondido do cliente"}</span>
-      <Status estado={estado} />
+      <div className="flex min-h-6 items-center gap-4">
+        <Switch on={active} label={`${name || "Serviço"}: ${active ? "disponível" : "indisponível"} para agendar`}
+          onChange={v => { setActive(v); if (id) salvar({ active: v }); }} />
+        <span className="text-body-sm flex-1 text-text-2">{active ? "Cliente pode agendar" : "Escondido do cliente"}</span>
+        <Status estado={estado} />
+      </div>
     </div>
   </li>;
 }
 
+const MIN_BUSCA = 9;
+
 export function Servicos({ shopId, inicial }: { shopId: string; inicial: ServiceItem[] }) {
   const [items, setItems] = useState(inicial);
+  const [aberto, setAberto] = useState<string | null>(inicial[0]?.key ?? null); // só o primeiro começa aberto
+  const [busca, setBusca] = useState("");
   const [criando, setCriando] = useState<string | null>(null);
   const [erro, setErro] = useState("");
   const ja = new Set(items.map(i => i.name.toLowerCase()));
@@ -157,14 +180,26 @@ export function Servicos({ shopId, inicial }: { shopId: string; inicial: Service
     } catch { setErro("Sem conexão. Tente de novo."); }
     setCriando(null);
   }
+  function novo() {
+    const key = "novo-" + items.length + "-" + Date.now();
+    setBusca("");
+    setItems(l => [...l, { key, name: "", minutes: 30, price: null, active: true }]);
+    setAberto(key);
+  }
   const modelos = MODELOS.filter(m => !ja.has(m.name.toLowerCase()));
+  const termo = busca.trim().toLowerCase();
+  const visiveis = termo ? items.filter(i => i.name.toLowerCase().includes(termo)) : items;
   return <div className="flex flex-col gap-4">
-    {items.length > 0 && <ul className="flex flex-col gap-4">{items.map((i, n) => <ServiceRow key={i.key} shopId={shopId} item={i} autoFocus={!i.id && n === items.length - 1} />)}</ul>}
+    {items.length >= MIN_BUSCA && <input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar serviço" aria-label="Buscar serviço" className="agenda-input" />}
+    {items.length > 0 && <ul className="flex flex-col gap-2">
+      {visiveis.map(i => <ServiceRow key={i.key} shopId={shopId} item={i} open={aberto === i.key} onToggle={() => setAberto(aberto === i.key ? null : i.key)} />)}
+      {!visiveis.length && <li className="py-4 text-center text-body-sm text-text-2">Nenhum serviço com esse nome.</li>}
+    </ul>}
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
         {modelos.map(m => <Button key={m.name} variant="secondary" loading={criando === m.name} disabled={criando !== null} onClick={() => adicionar(m)}>
           + {m.name} · {m.minutes} min · {brl(m.price)}</Button>)}
-        <Button variant="secondary" onClick={() => setItems(l => [...l, { key: "novo-" + l.length + "-" + Date.now(), name: "", minutes: 30, price: null, active: true }])}>+ Outro serviço</Button>
+        <Button variant="secondary" onClick={novo}>+ Outro serviço</Button>
       </div>
       {erro && <p role="alert" className="agenda-erro">{erro}</p>}
     </div>

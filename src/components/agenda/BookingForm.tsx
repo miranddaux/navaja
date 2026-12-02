@@ -36,21 +36,44 @@ export function BookingForm({
   return (
     <section className="flex max-w-md flex-col gap-6">
       <ServicePicker opcoes={services} valor={service} onChange={setService} />
-      <label className="agenda-label">
-        Dia
-        <input
-          className="agenda-input"
-          type="date"
-          value={day}
-          min={today}
-          max={offsetDay(today, 60)}
-          onChange={(e) => setDay(e.target.value)}
-        />
-      </label>
+      <DiaPicker day={day} today={today} onChange={setDay} />
       {day >= today && day <= offsetDay(today, 60) && (
         <Times key={service + day} serviceName={services.find((x) => x.id === service)?.name ?? ""} {...{ slug, service, day, manual, name, phone, setName, setPhone }} />
       )}
     </section>
+  );
+}
+
+const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+// Faixa de 14 dias (1 toque) + "Outra data" para até 60 dias. Dia escolhido = pílula clara (mesmo padrão dos horários).
+function DiaPicker({ day, today, onChange }: { day: string; today: string; onChange: (d: string) => void }) {
+  const [outra, setOutra] = useState(false);
+  const dias = Array.from({ length: 14 }, (_, i) => offsetDay(today, i));
+  const fora = !dias.includes(day);
+  return (
+    <fieldset className="flex min-w-0 flex-col gap-2">
+      <legend className="mb-2 text-card text-text">Dia <span className="font-normal text-text-3">· {dayLabel(day)}</span></legend>
+      <div role="radiogroup" className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {dias.map((d, i) => {
+          const dow = new Date(d + "T12:00:00Z").getUTCDay();
+          return (
+            <label key={d} className="group relative flex h-[72px] w-14 shrink-0 cursor-pointer snap-start flex-col items-center justify-center gap-1 rounded-full border border-line bg-surface text-text-2 transition hover:border-border-strong has-checked:border-text has-checked:bg-text has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand active:scale-95">
+              <input type="radio" name="dia" className="sr-only" checked={day === d} onChange={() => onChange(d)} />
+              <span className="text-caption">{i === 0 ? "Hoje" : DIAS[dow]}</span>
+              <span className="text-h4 leading-none">{Number(d.slice(8, 10))}</span>
+            </label>
+          );
+        })}
+      </div>
+      <div className="mt-1 flex flex-col gap-2">
+        {!outra && !fora ? (
+          <button type="button" onClick={() => setOutra(true)} className="self-start text-link-btn text-text underline underline-offset-4 decoration-text-3 hover:decoration-text">Outra data</button>
+        ) : (
+          <input className="agenda-input" type="date" aria-label="Outra data" value={day} min={today} max={offsetDay(today, 60)} onChange={(e) => e.target.value && onChange(e.target.value)} />
+        )}
+      </div>
+    </fieldset>
   );
 }
 
@@ -153,16 +176,27 @@ function Times({
         ) : slots.length === 0 ? (
           <p className="rounded-md border border-line bg-surface-1 p-4 text-body text-text-2">Sem horários livres neste dia. Tente outro dia.</p>
         ) : (
-          <div className="flex flex-wrap gap-2">
-            {slots.map((s) => (
-              <label
-                key={s}
-                className="relative flex h-10 cursor-pointer items-center rounded-full border border-line bg-surface px-4 text-body font-medium text-text transition before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:border-border-strong has-checked:border-text has-checked:bg-text has-checked:text-bg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
-              >
-                <input className="sr-only" type="radio" name="hora" required checked={chosen === s} onChange={() => setChosen(s)} />
-                {clock(s)}
-              </label>
-            ))}
+          <div className="flex flex-col gap-6">
+            {[["Manhã", (h: number) => h < 12], ["Tarde", (h: number) => h >= 12 && h < 18], ["Noite", (h: number) => h >= 18]].map(([titulo, dentro]) => {
+              const lista = slots.filter((x) => (dentro as (h: number) => boolean)(Number(clock(x).slice(0, 2))));
+              if (!lista.length) return null;
+              return (
+                <div key={titulo as string} className="flex flex-col gap-2">
+                  <p className="text-label uppercase tracking-wide text-text-3">{titulo as string}</p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {lista.map((s) => (
+                      <label
+                        key={s}
+                        className="relative flex h-10 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-body font-medium text-text transition before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:border-border-strong has-checked:border-text has-checked:bg-text has-checked:text-bg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
+                      >
+                        <input className="sr-only" type="radio" name="hora" required checked={chosen === s} onChange={() => setChosen(s)} />
+                        {clock(s)}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </fieldset>

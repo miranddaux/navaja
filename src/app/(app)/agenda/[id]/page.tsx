@@ -60,10 +60,12 @@ export default async function Detalhe({ params }: PageProps<"/agenda/[id]">) {
         <Linha icone={<IconPrecos />} rotulo="Valor" valor={brlFull(b.price)} />
       </div>
       <Observacoes id={b.id} startsAt={b.starts_at} serviceId={b.service_id} name={b.customer_name} inicial={b.notes ?? ""} />
-      {status !== "cancelled" && <div className="flex flex-wrap items-center gap-2">
-        <ButtonLink href={`/agenda/${b.id}/editar`} variant="secondary">Remarcar ou editar</ButtonLink>
-        <ButtonLink href={`/agenda/${b.id}/cliente`} variant="ghost">Perfil do cliente</ButtonLink>
-        {b.phone && <ButtonLink href={waLink(b.phone, `Olá! Aqui é da ${shop.name}, sobre seu horário de ${shortDate(d)} às ${clock(b.starts_at)}.`)} target="_blank" rel="noreferrer" variant="ghost">Chamar no WhatsApp</ButtonLink>}
+      {status !== "cancelled" && <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-2 gap-2">
+          <ButtonLink href={`/agenda/${b.id}/editar`} variant="secondary" className="w-full">Remarcar ou editar</ButtonLink>
+          <ButtonLink href={`/agenda/${b.id}/cliente`} variant="secondary" className="w-full">Perfil do cliente</ButtonLink>
+        </div>
+        {b.phone && <ButtonLink href={waLink(b.phone, `Olá! Aqui é da ${shop.name}, sobre seu horário de ${shortDate(d)} às ${clock(b.starts_at)}.`)} target="_blank" rel="noreferrer" variant="ghost" className="self-center">Chamar no WhatsApp</ButtonLink>}
       </div>}
     </section>
 

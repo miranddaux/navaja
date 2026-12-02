@@ -29,15 +29,16 @@ export function AppNav({ itens, variante }: { itens: NavItem[]; variante: "topo"
     );
   }
   return (
-    <nav aria-label="Principal" className="fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[359px] rounded-full border border-line bg-bg px-6 py-2 shadow-[0_8px_16px_rgba(0,0,0,0.64),0_2px_4px_rgba(0,0,0,0.4)] md:hidden print:hidden">
-      <ul className="flex items-center justify-between">
+    <nav aria-label="Principal" className="fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[359px] rounded-full border border-line bg-bg px-3 py-2 shadow-[0_8px_16px_rgba(0,0,0,0.64),0_2px_4px_rgba(0,0,0,0.4)] md:hidden print:hidden">
+      <ul className="grid" style={{ gridTemplateColumns: `repeat(${itens.length}, minmax(0, 1fr))` }}>
         {itens.map((i) => {
           const Icone = ICONES[i.icone];
           return (
-            <li key={i.href}>
+            <li key={i.href} className="flex justify-center">
               <Link href={i.href} aria-current={ativo(i.href) ? "page" : undefined}
-                className={`flex min-h-[56px] min-w-[56px] flex-col items-center justify-center gap-1 text-label transition active:scale-95 ${ativo(i.href) ? "text-brand" : "text-text-2"}`}>
-                <Icone /> {i.label}
+                className={`flex min-h-[56px] w-full flex-col items-center justify-center gap-1 text-center text-label transition active:scale-95 ${ativo(i.href) ? "text-brand" : "text-text-2"}`}>
+                <span className="flex size-6 items-center justify-center"><Icone /></span>
+                <span className="leading-none">{i.label}</span>
               </Link>
             </li>
           );

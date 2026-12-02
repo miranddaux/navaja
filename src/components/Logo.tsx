@@ -1,13 +1,14 @@
 // Marca da Navaja: o mesmo símbolo + nome em todas as telas (nome em Big Shoulders, caixa alta, espaçado).
+// Ícone da navalha: Tabler Icons "razor" (MIT, tabler.io/icons).
 export function Marca({ tamanho = 24 }: { tamanho?: number }) {
   return (
     <svg aria-hidden width={tamanho} height={tamanho} viewBox="0 0 32 32" fill="none">
       <rect x="1" y="1" width="30" height="30" rx="8" fill="#111" stroke="#c4894a" strokeWidth="1.5" />
-      {/* navalha aberta: cabo claro + lâmina caramelo com ponta em corte */}
-      <rect x="4.2" y="20.6" width="13" height="5.2" rx="2.6" transform="rotate(-48 10.7 23.2)" fill="#f5f5f5" />
-      <path d="M12.2 20.4 23.4 6.1 27 8.9 15.8 23.2Z" fill="#c4894a" />
-      <path d="M23.4 6.1 27 8.9" stroke="#a4693a" strokeWidth="1.2" strokeLinecap="round" />
-      <circle cx="13.9" cy="21.8" r="1.25" fill="#111" />
+      <g transform="translate(4.96 4.96) scale(0.92)" stroke="#c4894a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M7 3h10v4h-10l0 -4" />
+        <path d="M12 7v4" />
+        <path d="M12 11a2 2 0 0 1 2 2v6a2 2 0 1 1 -4 0v-6a2 2 0 0 1 2 -2" />
+      </g>
     </svg>
   );
 }
