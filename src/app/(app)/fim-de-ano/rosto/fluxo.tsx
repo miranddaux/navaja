@@ -50,10 +50,10 @@ export function FluxoRosto({ precos, servicoDoEstilo }: { precos: Record<string,
           {lista.map((e) => (
             <li key={e.id}>
               <button type="button" aria-pressed={ativo === e.id} onClick={() => setEscolhido(e.id)}
-                className={`flex w-full flex-col gap-2 rounded-md border bg-surface-1 p-3 text-left transition active:scale-[0.98] ${ativo === e.id ? "border-brand bg-brand-subtle" : "border-line hover:border-border-strong"}`}>
+                className={`flex w-full flex-col gap-2 rounded-md border p-3 text-left transition active:scale-[0.98] ${ativo === e.id ? "selecionado" : "border-line bg-surface-1 hover:border-border-strong"}`}>
                 <FotoEstilo id={e.id} tom={e.tom} className="aspect-square rounded-sm" />
-                <span className="text-card text-text">{e.nome}</span>
-                <span className="text-h4 text-text-2">{precos[e.id] != null ? brl(precos[e.id]) : "Sem preço"}</span>
+                <span className={`text-card ${ativo === e.id ? "text-bg" : "text-text"}`}>{e.nome}</span>
+                <span className={`text-h4 ${ativo === e.id ? "text-bg" : "text-text-2"}`}>{precos[e.id] != null ? brl(precos[e.id]) : "Sem preço"}</span>
               </button>
             </li>
           ))}
@@ -81,7 +81,7 @@ export function FluxoRosto({ precos, servicoDoEstilo }: { precos: Record<string,
         <div className="flex gap-2">
           {COMPRIMENTOS.map((c) => (
             <button key={c.id} type="button" aria-pressed={comprimento === c.id} onClick={() => setComprimento(comprimento === c.id ? null : c.id)}
-              className={`h-10 rounded-full border px-4 text-caption transition ${comprimento === c.id ? "border-brand-pressed bg-brand text-bg" : "border-line bg-surface text-text-2 hover:border-border-strong"}`}>{c.nome}</button>
+              className={`h-10 rounded-full border px-4 text-caption transition ${comprimento === c.id ? "selecionado" : "border-line bg-surface text-text-2 hover:border-border-strong"}`}>{c.nome}</button>
           ))}
         </div>
       </div>

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
+import { Entrar } from "@/components/Entrar";
 import { Logo } from "@/components/Logo";
 import { FUNDO_HERO } from "@/lib/marca";
 import { sessao } from "@/lib/supabase/server";
@@ -24,8 +25,8 @@ async function Boas() {
           <Logo />
           <h1 className="text-display">Sua barbearia organizada, seus clientes encantados</h1>
           <div className="flex flex-col gap-2">
-            <ButtonLink href="/login" className="w-full">Criar conta</ButtonLink>
-            <ButtonLink href="/login" variant="ghost" className="self-center">Já tenho conta</ButtonLink>
+            <Entrar />
+            <ButtonLink href="/login" variant="ghost" className="self-center">Já tenho uma conta</ButtonLink>
           </div>
         </div>
         <p className="text-center text-caption text-text-2">

@@ -183,12 +183,12 @@ export default function FluxoNevou(p: { slug: string; nome: string; precos: Reco
               <button
                 type="button" key={e.id} onClick={() => setEstiloId(e.id)} aria-pressed={e.id === estiloId}
                 className={`flex min-h-[44px] items-center rounded-md border px-4 py-2 text-left text-body-sm transition ${
-                  e.id === estiloId ? "border-brand bg-surface-3 text-text" : "border-line bg-surface text-text-2 hover:text-text"
+                  e.id === estiloId ? "selecionado" : "border-line bg-surface text-text-2 hover:text-text"
                 }`}
               >
                 <span className="flex flex-col gap-1">
                   <span>{e.nome}</span>
-                  {p.precos[e.id] != null && <span className="text-h4 text-text">{brl(p.precos[e.id])}</span>}
+                  {p.precos[e.id] != null && <span className={`text-h4 ${e.id === estiloId ? "text-bg" : "text-text"}`}>{brl(p.precos[e.id])}</span>}
                 </span>
               </button>
             ))}

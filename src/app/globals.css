@@ -56,6 +56,8 @@
 @utility text-label { font-size: 12px; line-height: 1.3; font-weight: 500; }
 @utility text-button { font-size: 16px; line-height: 1; font-weight: 600; }
 @utility text-link-btn { font-size: 16px; line-height: 1; font-weight: 500; }
+/* ESTADO SELECIONADO (qualquer escolha: pílula, cartão, dia, horário, formato): caramelo cheio + borda pressed + texto escuro. */
+@utility selecionado { border-color: var(--color-brand-pressed); background-color: var(--color-brand); color: var(--color-bg); }
 
 html { background: var(--color-bg); }
 body {
