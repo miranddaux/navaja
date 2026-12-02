@@ -22,9 +22,8 @@ function Linha({ icone, rotulo, valor }: { icone: React.ReactNode; rotulo: strin
   </div>;
 }
 
-export default async function Detalhe({ params, searchParams }: PageProps<"/agenda/[id]">) {
+export default async function Detalhe({ params }: PageProps<"/agenda/[id]">) {
   const { id } = await params;
-  const { alterado } = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { db } = await sessao();
   const [{ shop }, { data: b }] = await Promise.all([ownShop(), db.from("agenda_bookings").select(COLUNAS).eq("id", id).maybeSingle<Booking>()]);
@@ -50,10 +49,6 @@ export default async function Detalhe({ params, searchParams }: PageProps<"/agen
       <p className="text-body-sm text-text-2">Avise {b.customer_name.split(" ")[0]} para ele não ir à toa.</p>
       <ButtonLink href={waLink(b.phone, `Olá, ${b.customer_name.split(" ")[0]}! Aqui é da ${shop.name}. Precisei cancelar seu horário de ${b.service_name} de ${shortDate(d)} às ${clock(b.starts_at)}. Posso te encaixar em outro horário?`)} target="_blank" rel="noreferrer" className="w-full">Avisar no WhatsApp</ButtonLink>
     </section>}
-    {b.phone && status !== "cancelled" && alterado === "1" && <section className="agenda-ok flex flex-col gap-4" aria-label="Avisar o cliente">
-      <p role="status" className="text-h4">Horário atualizado</p>
-      <ButtonLink href={waLink(b.phone, `Olá, ${b.customer_name.split(" ")[0]}! Aqui é da ${shop.name}. Seu horário de ${b.service_name} ficou para ${shortDate(d)} às ${clock(b.starts_at)}. Está confirmado?`)} target="_blank" rel="noreferrer" className="w-full">Avisar o cliente da mudança</ButtonLink>
-    </section>}
 
     {/* O cartão do cliente inteiro leva ao perfil; o lápis pequeno abre a edição rápida (estilo Google Agenda). */}
     <section className="flex items-center gap-2 rounded-lg border border-line bg-surface pr-2" aria-label="Cliente">
@@ -78,6 +73,6 @@ export default async function Detalhe({ params, searchParams }: PageProps<"/agen
 
     </section>
 
-    <Acoes id={b.id} status={status} started={started} startLabel={clock(b.starts_at)} past={started} />
+    <Acoes id={b.id} dia={d} temFone={!!b.phone} status={status} started={started} startLabel={clock(b.starts_at)} past={started} />
   </main>;
 }

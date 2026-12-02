@@ -44,7 +44,7 @@ export function FotoBarbearia({ inicial, onMudar, aoSalvar, grande = false }: {
       const corpo = await reduzir(arquivo);
       const caminho = `${user.id}/foto.jpg`;
       const { error } = await db.storage.from("barbearia").upload(caminho, corpo, { upsert: true, contentType: "image/jpeg", cacheControl: "3600" });
-      if (error) return setErro("Não deu para enviar a foto. Tente de novo.");
+      if (error) { console.error("foto:", error.message); return setErro("Não deu para enviar a foto. Tente de novo."); }
       const novo = `${db.storage.from("barbearia").getPublicUrl(caminho).data.publicUrl}?v=${Date.now()}`;
       if (aoSalvar && !(await aoSalvar(novo))) return setErro("A foto subiu, mas não ficou salva. Tente de novo.");
       setUrl(novo); onMudar?.(novo);
@@ -79,9 +79,9 @@ export function FotoBarbearia({ inicial, onMudar, aoSalvar, grande = false }: {
 
   return <div className="flex items-center gap-4">
     <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={e => escolher(e.target.files?.[0])} />
-    <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-surface-3 text-text-3">
+    <span className="flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-surface-3 text-text-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {url ? <img src={url} alt="Foto da barbearia" className="size-full object-cover" /> : <IconCamera tamanho={36} />}
+      {url ? <img src={url} alt="Foto da barbearia" className="size-full object-cover" /> : <IconCamera tamanho={48} />}
     </span>
     <div className="flex min-w-0 flex-col items-start justify-center gap-2">
       <div className="flex flex-wrap items-center gap-2">

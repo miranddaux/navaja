@@ -42,16 +42,17 @@ export function AgendamentoSheet({ b, shopName, aberto, onFechar, semDetalhes = 
   const ativo = status === "confirmed";
 
   // Rápido de verdade: o painel fecha na hora e o banco responde em segundo plano. Se falhar, avisa.
-  function rodar(job: () => PromiseLike<{ error: unknown; data: unknown }>) {
+  function rodar(job: () => PromiseLike<{ error: unknown; data: unknown }>, depois?: () => void) {
     onFechar();
     Promise.resolve(job()).then(
-      r => { if (r.error || !r.data) toast("Não deu certo. Atualize a tela e tente de novo.", "erro"); else router.refresh(); },
+      r => { if (r.error || !r.data) toast("Não deu certo. Atualize a tela e tente de novo.", "erro"); else { depois?.(); router.refresh(); } },
       () => toast("Confira sua conexão e tente de novo.", "erro"),
     );
   }
-  const cancelar = () => rodar(() => createClient().rpc("agenda_owner_cancel", { p_id: b.id }));
+  // Depois de cancelar, a agenda oferece avisar o cliente no WhatsApp (se ele tiver número).
+  const cancelar = () => rodar(() => createClient().rpc("agenda_owner_cancel", { p_id: b.id }), () => { if (b.phone) router.push(`/agenda?dia=${d}&aviso=cancelado&id=${b.id}`); });
   const marcar = (s: "completed" | "no_show") => rodar(() => createClient().rpc("agenda_owner_set_status", { p_id: b.id, p_status: s }));
-  const comecou = Date.parse(b.starts_at) <= new Date().getTime();
+  const comecou = Date.parse(b.starts_at) <= new Date().getTime(); // o banco só cancela horário futuro
 
   return <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-8">
     <div aria-hidden className="absolute inset-0 bg-black/70" onClick={onFechar} />
@@ -61,7 +62,7 @@ export function AgendamentoSheet({ b, shopName, aberto, onFechar, semDetalhes = 
         {ativo && <Link href={`/agenda/${b.id}/editar`} aria-label="Remarcar ou editar" title="Remarcar ou editar" className={icone}><IconLapis /></Link>}
         {b.phone && status !== "cancelled" && <a href={waLink(b.phone, `Olá, ${primeiro}! Aqui é da ${shopName}, sobre seu horário de ${shortDate(d)} às ${clock(b.starts_at)}.`)} target="_blank" rel="noreferrer"
           aria-label="Chamar no WhatsApp" title="Chamar no WhatsApp" className={icone}><IconConversa /></a>}
-        {ativo && <button type="button" onClick={() => setConfirma(true)} aria-label="Cancelar horário" title="Cancelar horário" className={icone}><IconLixeira /></button>}
+        {ativo && !comecou && <button type="button" onClick={() => setConfirma(true)} aria-label="Cancelar horário" title="Cancelar horário" className={icone}><IconLixeira /></button>}
         <button ref={fechar} type="button" onClick={onFechar} aria-label="Fechar" title="Fechar" className={icone}><IconFechar /></button>
       </div>
 

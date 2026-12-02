@@ -6,10 +6,10 @@ import { ConfirmarCancelamento } from "@/components/agenda/ConfirmarCancelamento
 import { createClient } from "@/lib/supabase/client";
 import type { Status } from "@/lib/agenda";
 
-type Props = { id: string; status: Status; started: boolean; startLabel: string; past: boolean };
+type Props = { id: string; dia: string; temFone: boolean; status: Status; started: boolean; startLabel: string; past: boolean };
 
 // Ações do Figma (tela 03): principal "Marcar como concluído"; abaixo "Cancelar" e "Não compareceu".
-export function Acoes({ id, status, started, startLabel, past }: Props) {
+export function Acoes({ id, dia, temFone, status, started, startLabel, past }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [erro, setErro] = useState("");
@@ -25,10 +25,11 @@ export function Acoes({ id, status, started, startLabel, past }: Props) {
     finally { setBusy(null); }
   }
   const db = () => createClient();
+  // Depois de qualquer ação, volta para a agenda do dia (no cancelamento, com o convite para avisar o cliente).
   const marcar = (s: "completed" | "no_show" | "open") =>
-    chamar(s, () => db().rpc("agenda_owner_set_status", { p_id: id, p_status: s }), () => router.refresh());
+    chamar(s, () => db().rpc("agenda_owner_set_status", { p_id: id, p_status: s }), () => { router.push(`/agenda?dia=${dia}`); router.refresh(); });
   const cancelar = () =>
-    chamar("cancel", () => db().rpc("agenda_owner_cancel", { p_id: id }), () => router.refresh());
+    chamar("cancel", () => db().rpc("agenda_owner_cancel", { p_id: id }), () => { router.push(temFone ? `/agenda?dia=${dia}&aviso=cancelado&id=${id}` : `/agenda?dia=${dia}`); router.refresh(); });
 
   if (status === "cancelled") return <p className="agenda-card text-body-sm text-text-2">Este horário foi cancelado e já está livre na agenda.</p>;
   if (status !== "confirmed") return <div className="flex flex-col gap-2">

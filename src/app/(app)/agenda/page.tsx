@@ -3,6 +3,7 @@ import { IconPlus } from "@/components/Icons";
 import { ownShop } from "@/lib/agenda-server";
 import { sessao } from "@/lib/supabase/server";
 import { dayInShop, headerDate, monthGrid, monthOf, offsetDay, validDay, weekOf, zone, type Booking } from "@/lib/agenda";
+import { AvisoCliente } from "./aviso-cliente";
 import { DayList } from "./day-list";
 import { FaltaPouco } from "./falta-pouco";
 import { MonthView } from "./month-view";
@@ -13,7 +14,7 @@ const tag = "flex h-10 items-center rounded-full px-4 text-caption transition";
 
 export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const { db } = await sessao();
-  const { dia, vista } = await searchParams;
+  const { dia, vista, aviso, id: avisoId } = await searchParams;
   const today = dayInShop();
   const day = validDay(dia) ? dia : today;
   const mes = vista === "mes";
@@ -22,12 +23,14 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const from = grid ? grid[0][0] : weekOf(day)[0];
   const to = offsetDay(grid ? grid[grid.length - 1][6] : weekOf(day)[6], 1);
   // Tudo em paralelo (1 ida ao banco): o RLS já limita as linhas à barbearia de quem está logado.
-  const [{ shop }, bookings, hours, ativos] = await Promise.all([
+  const querAviso = (aviso === "alterado" || aviso === "cancelado") && typeof avisoId === "string" && /^[0-9a-f-]{36}$/.test(avisoId);
+  const [{ shop }, bookings, hours, ativos, avisado] = await Promise.all([
     ownShop(),
     db.from("agenda_bookings").select(COLUNAS)
       .gte("starts_at", `${from} 00:00 ${zone}`).lt("starts_at", `${to} 00:00 ${zone}`).order("starts_at").returns<Booking[]>(),
     db.from("agenda_hours").select("weekday,opens,closes"),
     db.from("agenda_services").select("id", { count: "exact", head: true }).eq("active", true),
+    querAviso ? db.from("agenda_bookings").select(COLUNAS).eq("id", avisoId).maybeSingle<Booking>() : Promise.resolve(null),
   ]);
   if (bookings.error || hours.error || ativos.error) throw new Error("Falha ao consultar agenda");
   const dow = new Date(day + "T12:00:00Z").getUTCDay();
@@ -48,6 +51,8 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
       </Link>
       {!mes && <WeekStrip day={day} today={today} busy={busy} />}
     </header>
+
+    {avisado?.data && avisado.data.phone && (aviso === "cancelado") === !!avisado.data.cancelled_at && <AvisoCliente b={avisado.data} tipo={aviso as "alterado" | "cancelado"} shop={shop.name} voltar={`/agenda?dia=${day}${mes ? "&vista=mes" : ""}`} />}
 
     {(!ativos.count || !hours.data.length) && <FaltaPouco temServico={!!ativos.count} temExpediente={hours.data.length > 0} />}
 

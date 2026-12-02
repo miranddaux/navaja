@@ -18,8 +18,8 @@ export default async function Editar({ params }: PageProps<"/agenda/[id]/editar"
   // Serviços ativos + o serviço atual da reserva (mesmo que tenha sido desativado depois).
   const services = s.data.filter(x => x.active || x.id === bk.service_id).map(x => ({ id: x.id, name: x.name, minutes: x.minutes, price: x.price === null ? null : Number(x.price) }));
   return <main className="agenda-page max-w-md">
-    <PageHeader titulo="Remarcar ou editar" voltar={`/agenda/${id}`} />
-    <OwnerBookingForm services={services} dia={day} hora={clock(bk.starts_at)} servicoInicial={bk.service_id} voltar={`/agenda/${id}`}
+    <PageHeader titulo="Remarcar ou editar" voltar={`/agenda?dia=${day}`} />
+    <OwnerBookingForm services={services} dia={day} hora={clock(bk.starts_at)} servicoInicial={bk.service_id} voltar={`/agenda?dia=${day}`}
       edicao={{ id, nome: bk.customer_name, notas: bk.notes ?? "" }} />
   </main>;
 }
