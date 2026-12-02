@@ -42,7 +42,7 @@ function Caixa({ marcada, onChange, children }: { marcada: boolean; onChange: (v
   return (
     <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-card font-semibold">
       <input type="checkbox" className="peer sr-only" checked={marcada} onChange={e => onChange(e.target.checked)} />
-      <span aria-hidden className="flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border border-line bg-surface-3 text-text transition peer-checked:border-brand-pressed peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100">
+      <span aria-hidden className="flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border border-line bg-surface-3 text-bg transition peer-checked:border-brand-pressed peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.2 6.3l2.4 2.4 5.2-5.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </span>
       <span className="truncate">{children}</span>
@@ -212,7 +212,7 @@ export default function FormBarbearia() {
           {etapa > 0 && <BotaoVoltar onClick={() => setEtapa(etapa - 1)} disabled={pending} />}
           <div className="flex flex-col gap-2">
             <h1 ref={titulo} tabIndex={-1} className="text-h1 outline-none">
-              {ETAPAS[etapa].titulo}{ultima && <span className="text-body font-normal text-text-3"> (opcional)</span>}
+              {ETAPAS[etapa].titulo}{ultima && <span className="ml-2 inline-block whitespace-nowrap text-body font-normal text-text-3">(opcional)</span>}
             </h1>
             {ETAPAS[etapa].ajuda && <p className="text-body text-text-2">{ETAPAS[etapa].ajuda}</p>}
           </div>
