@@ -2,6 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button, ButtonLink } from "@/components/Button";
 import { CopyButton } from "@/components/CopyButton";
+import { ConfirmarCancelamento } from "@/components/agenda/ConfirmarCancelamento";
 import { createClient } from "@/lib/supabase/client";
 import { dateLabel, podeCancelar } from "@/lib/agenda";
 import { waLink } from "@/lib/whatsapp";
@@ -126,13 +127,7 @@ function ReceiptDetails({ token }: { token: string }) {
               </div>
               {canCancel &&
                 (confirm ? (
-                  <div className="agenda-card items-center text-center">
-                    <p className="text-h4">Cancelar e liberar o horário?</p>
-                    <div className="flex flex-wrap items-center justify-center gap-2">
-                      <Button variant="danger" loading={busy} onClick={cancel}>Sim, cancelar</Button>
-                      <Button variant="ghost" disabled={busy} onClick={() => setConfirm(false)}>Manter reserva</Button>
-                    </div>
-                  </div>
+                  <ConfirmarCancelamento ocupado={busy} onConfirmar={cancel} onManter={() => setConfirm(false)} />
                 ) : (
                   <div className="flex justify-center"><Button variant="ghost" onClick={() => setConfirm(true)}>Cancelar reserva</Button></div>
                 ))}

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/Button";
+import { ConfirmarCancelamento } from "@/components/agenda/ConfirmarCancelamento";
 import { createClient } from "@/lib/supabase/client";
 import type { Status } from "@/lib/agenda";
 
@@ -41,13 +42,7 @@ export function Acoes({ id, status, started, startLabel, past }: Props) {
       {!started && <p className="text-center text-caption text-text-2">Disponível a partir das {startLabel}.</p>}
     </div>
     {confirma
-      ? <div className="agenda-card gap-4" role="alertdialog" aria-label="Confirmar cancelamento">
-        <p className="text-body">Cancelar este horário? O cliente não é avisado automaticamente.</p>
-        <div className="grid grid-cols-2 gap-2">
-          <Button variant="danger" loading={busy === "cancel"} onClick={cancelar}>Sim, cancelar</Button>
-          <Button variant="secondary" disabled={busy !== null} onClick={() => setConfirma(false)}>Manter</Button>
-        </div>
-      </div>
+      ? <ConfirmarCancelamento texto="O cliente não é avisado automaticamente: depois de cancelar, você poderá avisar pelo WhatsApp." ocupado={busy === "cancel"} onConfirmar={cancelar} onManter={() => setConfirma(false)} />
       : <div className="grid grid-cols-2 gap-2">
         {past
           ? <span />

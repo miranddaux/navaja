@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Button, ButtonLink } from "../Button";
+import { ConfirmarCancelamento } from "./ConfirmarCancelamento";
 import { createClient } from "@/lib/supabase/client";
 import { dateLabel, podeCancelar } from "@/lib/agenda";
 import { esquecerReserva, reservasDaBarbearia } from "@/lib/minhas-reservas";
@@ -53,16 +54,10 @@ export function MinhaReserva({ slug }: { slug: string }) {
               <p className="text-body-sm text-text">{dateLabel(r.starts_at)}</p>
             </div>
             {confirmando === r.token ? (
-              <div role="alertdialog" aria-label="Confirmar cancelamento" className="flex flex-col gap-2 rounded-sm border border-error-line bg-error-bg p-4">
-                <p className="text-body-sm text-text">Cancelar e liberar este horário?</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <Button variant="danger" loading={busy} onClick={() => cancelar(r.token)}>Sim, cancelar</Button>
-                  <Button variant="secondary" disabled={busy} onClick={() => setConfirmando(null)}>Manter</Button>
-                </div>
-              </div>
+              <ConfirmarCancelamento ocupado={busy} onConfirmar={() => cancelar(r.token)} onManter={() => setConfirmando(null)} />
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                <ButtonLink href={`/reserva#${r.token}`} variant="secondary" className="w-full">Ver</ButtonLink>
+                <ButtonLink href={`/reserva#${r.token}`} variant="success" className="w-full">Ver</ButtonLink>
                 {livre
                   ? <Button variant="ghost" onClick={() => { setErro(""); setConfirmando(r.token); }}>Cancelar</Button>
                   : r.whatsapp

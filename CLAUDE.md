@@ -28,7 +28,7 @@ Handoff completo (PDF): `docs/navaja-contexto.pdf`. Resumo:
 
 ## Design system no código (espelha o Figma "APP Barber")
 - Tokens em `src/app/globals.css` (`@theme`): cores `bg/surface/surface-3/line/text/text-2/text-off/brand/brand-pressed/error*/ok*`, raios `sm 8 · md 12 · lg 16 · full` (campos = sm 8; **botões = md 12** — decisão do Miranda, difere do Figma; chips/filtros = full; botão voltar = círculo), escala tipográfica como utilitários (`text-display/h2/h3/h4/body/body-sm/caption/label/button`). **Não usar cores/tamanhos soltos**: usar os tokens.
-- Fonte: Cabinet Grotesk (`src/fonts`, 400/500/700) + Big Shoulders (display, Google). ATENÇÃO: o pacote Befonts traz licença "Personal Use Only" — trocar pelos arquivos da Fontshare (uso comercial livre) antes do lançamento.
+- Fonte: Cabinet Grotesk (Fontshare, licença livre p/ uso comercial; baixada por `scripts/fonte-comercial.mjs` no `npm run dev`/`build`, fica em `src/fonts/fontshare/`, fora do Git) + Big Shoulders (display, Google). Os arquivos do pacote Befonts (licença pessoal) foram removidos do projeto em 02/12/2026.
 - Componentes base: `src/components/Button.tsx` (primary/secondary/danger/ghost; estados default/hover/active/disabled/loading), `Field.tsx` (rótulo, validação ao vivo, ajuda, aria-live), `PageHeader.tsx`.
 - Validações/máscaras em `src/lib/validate.ts` (rodam durante a digitação; o servidor sempre revalida).
 - Grid 8 pt: p-2=8, p-4=16, p-6=24, p-8=32. Mobile-first, coluna máx. 430px; painel até 672px.
@@ -115,3 +115,6 @@ O mesmo `Logo` (navalha + NAVAJA) aparece: no topo do app logado (`AppChrome`), 
 - **Aviso ao cliente**: quando o barbeiro cancela ou remarca, a tela do agendamento oferece "Avisar no WhatsApp" com a mensagem pronta (não há aviso automático ainda).
 - **Mês**: tocar num dia mostra a lista de clientes do dia embaixo do calendário (sem trocar de tela), com "Abrir o dia" e "Adicionar".
 - Checklist de lançamento em `docs/lancamento-mvp.md`.
+
+## Cores de feedback (refino de 02/12)
+- Sobre superfície verde de sucesso, a ação usa **`variant="success"`** (verde cheio + texto escuro, 7,6:1). Confirmação destrutiva usa o painel inteiro vermelho (`ConfirmarCancelamento`): título/texto brancos, **`dangerSolid`** ("Sim, cancelar", 4,8:1) e **`dangerOutline`** ("Manter", 17:1). Nunca usar cinza (`secondary`) dentro de painel verde ou vermelho. Tokens: `ok`, `ok-pressed`, `error`, `error-strong`, `error-pressed`.
