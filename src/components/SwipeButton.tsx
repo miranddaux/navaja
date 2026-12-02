@@ -2,7 +2,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 const BOLA = 48; // diâmetro da bola
-const BORDA = 4; // folga entre a bola e a borda do trilho
+const BORDA = 8; // folga igual (cima, baixo e lados) entre a bola/preenchimento e a borda do trilho
 const LIMITE = 0.85; // quanto do caminho precisa percorrer para valer
 
 const Tesoura = () => (
@@ -60,10 +60,10 @@ export function SwipeButton({ rotulo, onConcluir }: { rotulo: string; onConcluir
   }
 
   return (
-    <div ref={trilho} className="relative flex h-14 items-center overflow-hidden rounded-full border border-brand-pressed/70 bg-bg/60 backdrop-blur-sm" style={{ padding: BORDA }}>
+    <div ref={trilho} className="relative flex h-[66px] items-center overflow-hidden rounded-full border border-brand-pressed/70 bg-bg/60 backdrop-blur-sm" style={{ padding: BORDA }}>
       {/* preenchimento caramelo: cobre o rótulo e acompanha a bola */}
-      <div aria-hidden className={`absolute inset-y-1 left-1 flex items-center rounded-full bg-brand ${arrastando ? "" : "transition-[min-width] duration-200 ease-out"}`}
-        style={{ minWidth: x + BOLA }}>
+      <div aria-hidden className={`absolute flex items-center rounded-full bg-brand ${arrastando ? "" : "transition-[min-width] duration-200 ease-out"}`}
+        style={{ top: BORDA, bottom: BORDA, left: BORDA, minWidth: x + BOLA }}>
         <span className="whitespace-nowrap pl-[60px] pr-6 text-button text-bg">{dica ? "Arraste para a direita" : rotulo}</span>
       </div>
       <button type="button" aria-label={`${rotulo}. Arraste para a direita ou pressione Enter.`}
