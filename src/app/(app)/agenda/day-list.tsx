@@ -2,8 +2,7 @@ import Link from "next/link";
 import { StatusChip } from "@/components/agenda/ui";
 import { CartaoAgendamento } from "@/components/agenda/AgendamentoSheet";
 import { ButtonLink } from "@/components/Button";
-import { clock, hourOf, needsAttention, type Booking } from "@/lib/agenda";
-import { BaixaRapida } from "./baixa-rapida";
+import { clock, hourOf, type Booking } from "@/lib/agenda";
 
 const hh = (h: number) => String(h).padStart(2, "0") + ":00";
 
@@ -39,7 +38,7 @@ export function DayList({ day, items, opens, closes, isToday, shopName }: {
         </span>
         <StatusChip booking={b} />
       </Link>)}
-      {starting.length ? starting.map(b => <div key={b.id} className="flex flex-col gap-2"><CartaoAgendamento b={b} shopName={shopName} />{needsAttention(b) && <BaixaRapida id={b.id} />}</div>) : (covered ? null : <Link href={`/agenda/nova?dia=${day}&hora=${hh(h)}`}
+      {starting.length ? starting.map(b => <CartaoAgendamento key={b.id} b={b} shopName={shopName} />) : (covered ? null : <Link href={`/agenda/nova?dia=${day}&hora=${hh(h)}`}
         className="flex h-16 items-center justify-center rounded-sm border border-dashed border-line px-4 text-h4 text-brand transition hover:border-brand hover:bg-brand-subtle active:scale-[0.99]">+ Adicionar horário</Link>)}
     </li>);
   }

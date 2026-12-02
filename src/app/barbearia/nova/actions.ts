@@ -41,11 +41,18 @@ const hora = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
 async function preConfigurar(supabase: Awaited<ReturnType<typeof createClient>>, shopId: string, bruto: string) {
   if (!bruto || bruto.length > 4000) return;
-  const pre = JSON.parse(bruto) as { dias?: unknown; abre?: unknown; fecha?: unknown; servicos?: unknown };
-  const dias = Array.isArray(pre.dias) ? [...new Set(pre.dias.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))] : [];
-  if (dias.length && typeof pre.abre === "string" && typeof pre.fecha === "string" && hora.test(pre.abre) && hora.test(pre.fecha) && pre.fecha > pre.abre) {
-    await supabase.rpc("agenda_set_week", { p_shop: shopId, p_days: dias.map(weekday => ({ weekday, opens: pre.abre, closes: pre.fecha })) });
-  }
+  const pre = JSON.parse(bruto) as { horarios?: unknown; servicos?: unknown };
+  const vistos = new Set<number>();
+  const horarios = (Array.isArray(pre.horarios) ? pre.horarios : []).flatMap((h: { weekday?: unknown; opens?: unknown; closes?: unknown }) => {
+    const weekday = Number(h?.weekday);
+    if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6 || vistos.has(weekday)) return [];
+    if (typeof h.opens !== "string" || typeof h.closes !== "string" || !hora.test(h.opens) || !hora.test(h.closes) || h.closes <= h.opens) return [];
+    vistos.add(weekday);
+    return [{ weekday, opens: h.opens, closes: h.closes }];
+  });
+  // Em paralelo: expediente e serviços não dependem um do outro (1 ida ao banco em vez de 2).
+  const tarefas: PromiseLike<unknown>[] = [];
+  if (horarios.length) tarefas.push(supabase.rpc("agenda_set_week", { p_shop: shopId, p_days: horarios }));
   const servicos = (Array.isArray(pre.servicos) ? pre.servicos : []).slice(0, 8).flatMap((s: { name?: unknown; minutes?: unknown; price?: unknown }) => {
     const name = String(s?.name ?? "").trim();
     const minutes = Number(s?.minutes);
@@ -54,5 +61,6 @@ async function preConfigurar(supabase: Awaited<ReturnType<typeof createClient>>,
     if (price !== null && !(price >= 0 && price <= 99999)) return [];
     return [{ shop_id: shopId, name, minutes, price, active: true }];
   });
-  if (servicos.length) await supabase.from("agenda_services").insert(servicos);
+  if (servicos.length) tarefas.push(supabase.from("agenda_services").insert(servicos));
+  await Promise.all(tarefas);
 }

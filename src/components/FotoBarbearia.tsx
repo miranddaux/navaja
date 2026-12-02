@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { Button } from "./Button";
+import { Button, Spinner } from "./Button";
 import { IconCamera } from "./Icons";
 import { createClient } from "@/lib/supabase/client";
 
@@ -18,7 +18,9 @@ async function reduzir(arquivo: File): Promise<Blob> {
 }
 
 // Foto opcional da barbearia (barbeiro, fachada ou logo): a pessoa escolhe. Envia para a pasta pública "barbearia".
-export function FotoBarbearia({ inicial, onMudar, aoSalvar }: {
+export function FotoBarbearia({ inicial, onMudar, aoSalvar, grande = false }: {
+  /** Cadastro: círculo grande e tocável, sem botão nem textos. */
+  grande?: boolean;
   inicial?: string | null;
   onMudar?: (url: string | null) => void;
   /** Em Configurações: grava o endereço no perfil da barbearia. Devolve false se não gravou. */
@@ -36,7 +38,8 @@ export function FotoBarbearia({ inicial, onMudar, aoSalvar }: {
     setBusy(true);
     try {
       const db = createClient();
-      const { data: { user } } = await db.auth.getUser();
+      const { data: { session } } = await db.auth.getSession(); // leitura local: sem ida ao servidor
+      const user = session?.user;
       if (!user) return setErro("Entre de novo para enviar a foto.");
       const corpo = await reduzir(arquivo);
       const caminho = `${user.id}/foto.jpg`;
@@ -57,18 +60,35 @@ export function FotoBarbearia({ inicial, onMudar, aoSalvar }: {
     } finally { setBusy(false); }
   }
 
+  if (grande) return <div className="flex flex-col items-center gap-4">
+    <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={e => escolher(e.target.files?.[0])} />
+    <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label={url ? "Trocar foto" : "Escolher foto"}
+      className="group relative flex size-48 items-center justify-center overflow-hidden rounded-full border border-line bg-surface-3 text-text-3 transition hover:border-border-strong active:scale-[0.98]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {url && <img src={url} alt="Foto da barbearia" className="absolute inset-0 size-full object-cover" />}
+      {!url && <IconCamera tamanho={56} />}
+      {/* Ao passar o dedo/mouse (ou focar), aparece a ação de escolher a foto. */}
+      <span className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-bg/70 text-card font-semibold text-text transition-opacity ${busy ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100"}`}>
+        {busy ? <Spinner /> : <IconCamera tamanho={28} />}
+        {busy ? "Enviando…" : url ? "Trocar foto" : "Escolher foto"}
+      </span>
+    </button>
+    {url && !busy && <Button type="button" variant="ghost" onClick={remover}>Remover foto</Button>}
+    {erro && <p role="alert" className="text-center text-caption text-error">{erro}</p>}
+  </div>;
+
   return <div className="flex items-center gap-4">
+    <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={e => escolher(e.target.files?.[0])} />
     <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-surface-3 text-text-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {url ? <img src={url} alt="Foto da barbearia" className="size-full object-cover" /> : <IconCamera />}
+      {url ? <img src={url} alt="Foto da barbearia" className="size-full object-cover" /> : <IconCamera tamanho={36} />}
     </span>
-    <div className="flex min-w-0 flex-col items-start gap-2">
-      <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={e => escolher(e.target.files?.[0])} />
+    <div className="flex min-w-0 flex-col items-start justify-center gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="secondary" loading={busy} onClick={() => input.current?.click()}>{url ? "Trocar foto" : "Escolher foto"}</Button>
+        <Button type="button" variant="secondary" loading={busy} className="!h-8 !px-3" onClick={() => input.current?.click()}>{url ? "Trocar foto" : "Escolher foto"}</Button>
         {url && !busy && <Button type="button" variant="ghost" onClick={remover}>Remover</Button>}
       </div>
-      {erro ? <p role="alert" className="text-caption text-error">{erro}</p> : <p className="text-caption text-text-3">Pode ser você, a barbearia ou o logo.</p>}
+      {erro && <p role="alert" className="text-caption text-error">{erro}</p>}
     </div>
   </div>;
 }

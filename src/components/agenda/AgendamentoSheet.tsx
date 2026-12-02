@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ButtonLink } from "../Button";
+import { Button, ButtonLink } from "../Button";
 import { IconAgenda, IconClock, IconConversa, IconEstilos, IconFechar, IconLapis, IconLixeira, IconPrecos } from "../Icons";
+import { useToast } from "../Toast";
 import { ConfirmarCancelamento } from "./ConfirmarCancelamento";
 import { StatusChip } from "./ui";
 import { brlFull, clock, shortDate, statusOf, type Booking } from "@/lib/agenda";
@@ -21,8 +22,7 @@ export function AgendamentoSheet({ b, shopName, aberto, onFechar, semDetalhes = 
   const router = useRouter();
   const fechar = useRef<HTMLButtonElement>(null);
   const [confirma, setConfirma] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [erro, setErro] = useState("");
+  const toast = useToast();
 
   useEffect(() => {
     if (!aberto) return;
@@ -41,15 +41,17 @@ export function AgendamentoSheet({ b, shopName, aberto, onFechar, semDetalhes = 
   const primeiro = b.customer_name.split(" ")[0];
   const ativo = status === "confirmed";
 
-  async function cancelar() {
-    setBusy(true); setErro("");
-    try {
-      const r = await createClient().rpc("agenda_owner_cancel", { p_id: b.id });
-      if (r.error || !r.data) setErro("Não deu certo. Atualize a tela e tente de novo.");
-      else { onFechar(); router.refresh(); }
-    } catch { setErro("Confira sua conexão e tente de novo."); }
-    finally { setBusy(false); }
+  // Rápido de verdade: o painel fecha na hora e o banco responde em segundo plano. Se falhar, avisa.
+  function rodar(job: () => PromiseLike<{ error: unknown; data: unknown }>) {
+    onFechar();
+    Promise.resolve(job()).then(
+      r => { if (r.error || !r.data) toast("Não deu certo. Atualize a tela e tente de novo.", "erro"); else router.refresh(); },
+      () => toast("Confira sua conexão e tente de novo.", "erro"),
+    );
   }
+  const cancelar = () => rodar(() => createClient().rpc("agenda_owner_cancel", { p_id: b.id }));
+  const marcar = (s: "completed" | "no_show") => rodar(() => createClient().rpc("agenda_owner_set_status", { p_id: b.id, p_status: s }));
+  const comecou = Date.parse(b.starts_at) <= new Date().getTime();
 
   return <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-8">
     <div aria-hidden className="absolute inset-0 bg-black/70" onClick={onFechar} />
@@ -64,7 +66,7 @@ export function AgendamentoSheet({ b, shopName, aberto, onFechar, semDetalhes = 
       </div>
 
       {confirma
-        ? <ConfirmarCancelamento texto="O cliente não é avisado automaticamente: depois de cancelar, você poderá avisar pelo WhatsApp." ocupado={busy} onConfirmar={cancelar} onManter={() => setConfirma(false)} />
+        ? <ConfirmarCancelamento texto="O cliente não é avisado automaticamente: depois de cancelar, você poderá avisar pelo WhatsApp." ocupado={false} onConfirmar={cancelar} onManter={() => setConfirma(false)} />
         : <>
           <div className="flex items-start justify-between gap-2">
             <Link href={`/agenda/${b.id}/cliente`} className="min-w-0 rounded-sm transition active:opacity-80">
@@ -80,9 +82,12 @@ export function AgendamentoSheet({ b, shopName, aberto, onFechar, semDetalhes = 
             <li className="flex items-center gap-2"><span aria-hidden className="text-text-3"><IconPrecos /></span><span className="text-text">{brlFull(b.price)}</span></li>
           </ul>
           {b.notes && <p className="rounded-sm border border-line bg-surface-1 p-3 text-body-sm text-text-2">{b.notes}</p>}
+          {ativo && comecou && <div className="grid grid-cols-2 gap-2">
+            <Button onClick={() => marcar("completed")}>Veio</Button>
+            <Button variant="danger" onClick={() => marcar("no_show")}>Faltou</Button>
+          </div>}
           {!semDetalhes && <ButtonLink href={`/agenda/${b.id}`} variant="secondary" className="w-full">Abrir agendamento</ButtonLink>}
         </>}
-      {erro && <p role="alert" className="agenda-erro">{erro}</p>}
     </div>
   </div>;
 }
