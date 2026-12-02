@@ -35,10 +35,13 @@ async function Catalogo({ searchParams }: { searchParams: PageProps<"/fim-de-ano
   const supabase = await createClient();
   const { data: barbearia } = await supabase
     .from("barbershops")
-    .select("name, slug, precos_estilos(style_id, preco)")
+    .select("id, name, slug, precos_estilos(style_id, preco)")
     .maybeSingle();
   if (!barbearia) redirect("/barbearia/nova");
   const precos: Record<string, number> = Object.fromEntries((barbearia.precos_estilos ?? []).map((p) => [p.style_id, Number(p.preco)]));
+  // Catálogo único: o preço do serviço ligado ao estilo vale mais que a tabela antiga de preços.
+  const { data: servicos } = await supabase.from("agenda_services").select("style_id, price").eq("shop_id", barbearia.id).eq("active", true).not("style_id", "is", null);
+  for (const s of servicos ?? []) if (s.style_id && s.price !== null) precos[s.style_id] = Number(s.price);
   const total = estilos.length + (estilos.length % 2);
   const colunas = total % 4 === 0 ? "lg:grid-cols-4" : total % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-2";
 
@@ -60,7 +63,16 @@ async function Catalogo({ searchParams }: { searchParams: PageProps<"/fim-de-ano
         <Resultados nome={barbearia.name} slug={barbearia.slug} precos={precos} />
       ) : (
         <>
-          <div className="md:max-w-[448px]"><CardIa href={`/b/${barbearia.slug}/nevou`} /></div>
+          <div className="flex flex-col gap-4 md:max-w-[448px]">
+            <CardIa href={`/b/${barbearia.slug}/nevou`} />
+            <Link href="/fim-de-ano/rosto" className="flex items-center justify-between gap-4 rounded-md border border-line bg-surface-1 p-4 transition hover:border-border-strong active:scale-[0.99]">
+              <span className="flex flex-col gap-1">
+                <span className="text-h4">Sugestão por rosto</span>
+                <span className="text-body-sm text-text-2">Cliente na cadeira? Veja os cortes que combinam, pela câmera ou escolhendo o formato.</span>
+              </span>
+              <span aria-hidden className="text-text-3">→</span>
+            </Link>
+          </div>
 
           <section aria-labelledby="catalogo" className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">

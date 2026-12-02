@@ -9,17 +9,17 @@ import { mascaraTelefone, soDigitos, validarTelefone } from "@/lib/validate";
 
 type Servico = { id: string; name: string; minutes: number; price: number | null };
 type Edicao = { id: string; nome: string; notas: string };
-type Props = { services: Servico[]; dia: string; hora: string; servicoInicial?: string; edicao?: Edicao; voltar: string };
+type Props = { services: Servico[]; dia: string; hora: string; servicoInicial?: string; nomeInicial?: string; foneInicial?: string; edicao?: Edicao; voltar: string };
 
 const msg = (e: { message?: string } | null) =>
   /unavailable/.test(e?.message ?? "") ? "Esse horário já está ocupado (ou o serviço foi desativado). Escolha outro horário." : "Não foi possível salvar. Tente de novo.";
 
 // Formulário do dono (Figma: página "Agendamento"): cliente, serviço, data, horário, observação.
 // Sem foto e sem exigir cadastro: WhatsApp é opcional (encaixe no balcão).
-export function OwnerBookingForm({ services, dia, hora, servicoInicial, edicao, voltar }: Props) {
+export function OwnerBookingForm({ services, dia, hora, servicoInicial, nomeInicial, foneInicial, edicao, voltar }: Props) {
   const router = useRouter();
-  const [nome, setNome] = useState(edicao?.nome ?? "");
-  const [fone, setFone] = useState("");
+  const [nome, setNome] = useState(edicao?.nome ?? nomeInicial ?? "");
+  const [fone, setFone] = useState(foneInicial ?? "");
   const [servico, setServico] = useState(servicoInicial ?? services[0]?.id ?? "");
   const [data, setData] = useState(dia);
   const [horario, setHorario] = useState(hora);

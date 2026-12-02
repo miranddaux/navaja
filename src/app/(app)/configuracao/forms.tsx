@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/Button";
+import { ESTILOS, temFoto } from "@/lib/catalog";
 import { DEFAULT_CLOSES, DEFAULT_OPENS, brl, parsePrice, weekdays } from "@/lib/agenda";
 import { applyDefaultWeek, saveDay, saveService, type Saved } from "./actions";
 
@@ -87,7 +88,7 @@ export function DefaultWeek({ configured }: { configured: boolean }) {
 
 /* ───────── Serviços: lista editável na própria linha ───────── */
 
-export type ServiceItem = { key: string; id?: string; name: string; minutes: number; price: number | null; active: boolean };
+export type ServiceItem = { key: string; id?: string; name: string; minutes: number; price: number | null; active: boolean; style_id?: string | null };
 const DURACOES = [15, 20, 30, 40, 45, 60, 75, 90, 120, 150, 180];
 export const MODELOS = [
   { name: "Corte", minutes: 45, price: 45 },
@@ -101,13 +102,14 @@ function ServiceRow({ item, autoFocus }: { item: ServiceItem; autoFocus?: boolea
   const [minutes, setMinutes] = useState(item.minutes);
   const [price, setPrice] = useState(item.price === null ? "" : String(item.price).replace(".", ","));
   const [active, setActive] = useState(item.active);
+  const [style, setStyle] = useState(item.style_id ?? "");
   const { estado, run, erro } = useAutoSave();
-  function salvar(next: { name?: string; minutes?: number; price?: string; active?: boolean }) {
+  function salvar(next: { name?: string; minutes?: number; price?: string; active?: boolean; style?: string }) {
     const n = (next.name ?? name).trim();
     const p = parsePrice(next.price ?? price);
     if (n.length < 2) return id ? erro("O nome precisa ter ao menos 2 letras.") : undefined;
     if (p === undefined) return erro("Preço: use só números, como 45 ou 45,50.");
-    run(() => saveService({ id, name: n, minutes: next.minutes ?? minutes, price: p, active: next.active ?? active }),
+    run(() => saveService({ id, name: n, minutes: next.minutes ?? minutes, price: p, active: next.active ?? active, style_id: (next.style ?? style) || null }),
       r => { if (r.ok && r.id) setId(r.id); });
   }
   return <li className={"agenda-card gap-4 " + (active ? "" : "opacity-70")}>
@@ -128,6 +130,13 @@ function ServiceRow({ item, autoFocus }: { item: ServiceItem; autoFocus?: boolea
           onChange={e => setPrice(e.target.value)} onBlur={() => salvar({})} />
       </label>
     </div>
+    <label className="agenda-label">Estilo da prova virtual <span className="font-normal text-text-3">(opcional)</span>
+      <select className={campo} value={style} onChange={e => { setStyle(e.target.value); salvar({ style: e.target.value }); }}>
+        <option value="">Nenhum</option>
+        {ESTILOS.filter(e => temFoto(e.id) || e.id === style).map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
+      </select>
+      <span className="text-caption font-normal text-text-3">Quando o cliente vem da prova virtual, este serviço já vem selecionado e o preço vale para o estilo.</span>
+    </label>
     <div className="flex min-h-6 items-center gap-4">
       <Switch on={active} label={`${name || "Serviço"}: ${active ? "disponível" : "indisponível"} para agendar`}
         onChange={v => { setActive(v); if (id) salvar({ active: v }); }} />

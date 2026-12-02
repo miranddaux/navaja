@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ButtonLink } from "@/components/Button";
 import { IconPlus } from "@/components/Icons";
 import { ownShop } from "@/lib/agenda-server";
 import { dayInShop, headerDate, monthGrid, monthOf, offsetDay, validDay, weekOf, zone, type Booking } from "@/lib/agenda";
@@ -19,12 +20,13 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const grid = mes ? monthGrid(monthOf(day)) : null;
   const from = grid ? grid[0][0] : weekOf(day)[0];
   const to = offsetDay(grid ? grid[grid.length - 1][6] : weekOf(day)[6], 1);
-  const [bookings, hours] = await Promise.all([
+  const [bookings, hours, ativos] = await Promise.all([
     db.from("agenda_bookings").select(COLUNAS).eq("shop_id", shop.id)
       .gte("starts_at", `${from} 00:00 ${zone}`).lt("starts_at", `${to} 00:00 ${zone}`).order("starts_at").returns<Booking[]>(),
     db.from("agenda_hours").select("weekday,opens,closes").eq("shop_id", shop.id),
+    db.from("agenda_services").select("id", { count: "exact", head: true }).eq("shop_id", shop.id).eq("active", true),
   ]);
-  if (bookings.error || hours.error) throw new Error("Falha ao consultar agenda");
+  if (bookings.error || hours.error || ativos.error) throw new Error("Falha ao consultar agenda");
   const dow = new Date(day + "T12:00:00Z").getUTCDay();
   const h = hours.data.find(x => x.weekday === dow);
   const doDia = bookings.data.filter(b => new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(new Date(b.starts_at)) === day);
@@ -43,6 +45,15 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
       </div>
       {!mes && <WeekStrip day={day} today={today} busy={busy} />}
     </header>
+
+    {(!ativos.count || !hours.data.length) && <section aria-labelledby="falta" className="agenda-card">
+      <h2 id="falta" className="text-h4">Falta pouco para receber agendamentos</h2>
+      <ol className="flex flex-col gap-2 text-body-sm text-text-2">
+        <li>{ativos.count ? "✓" : "1."} Cadastre um serviço (nome, duração e preço)</li>
+        <li>{hours.data.length ? "✓" : "2."} Defina o expediente da semana</li>
+      </ol>
+      <ButtonLink href="/configuracao" className="w-full">Configurar agora</ButtonLink>
+    </section>}
 
     <div role="group" aria-label="Modo de visualização" className="mx-auto flex gap-4 rounded-full border border-line bg-surface p-2">
       <Link href={`/agenda?dia=${mes ? day : today}`} aria-current={!mes ? "page" : undefined}

@@ -50,3 +50,6 @@ test-results/
 playwright-report/
 src/fonts/fontshare/
 !.env.example
+
+# gerado por scripts/copiar-mediapipe.mjs (vem do pacote npm)
+/public/mediapipe/wasm/

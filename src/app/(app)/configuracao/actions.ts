@@ -11,6 +11,7 @@ export async function saveService(input: {
   minutes: number;
   price: number | null;
   active: boolean;
+  style_id?: string | null;
 }): Promise<Saved> {
   const { db, shop } = await ownShop();
   const name = String(input.name ?? "").trim();
@@ -18,7 +19,8 @@ export async function saveService(input: {
   if (name.length < 2 || name.length > 80) return falha("O nome precisa ter de 2 a 80 letras.");
   if (!Number.isInteger(minutes) || minutes < 5 || minutes > 480) return falha("A duração fica entre 5 e 480 minutos.");
   if (price !== null && (typeof price !== "number" || !(price >= 0 && price <= 99999))) return falha("Preço inválido.");
-  const fields = { name, minutes, price, active: !!input.active };
+  const style_id = input.style_id && /^[a-z0-9-]{2,40}$/.test(input.style_id) ? input.style_id : null;
+  const fields = { name, minutes, price, active: !!input.active, style_id };
   if (input.id) {
     const r = await db.from("agenda_services").update(fields).eq("shop_id", shop.id).eq("id", input.id).select("id").single();
     return r.error ? falha("Não salvou. Tente de novo.") : { ok: true, id: r.data.id };

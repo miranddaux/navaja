@@ -61,6 +61,7 @@ export default async function Detalhe({ params }: PageProps<"/agenda/[id]">) {
       <Observacoes id={b.id} startsAt={b.starts_at} serviceId={b.service_id} name={b.customer_name} inicial={b.notes ?? ""} />
       {status !== "cancelled" && <div className="flex flex-wrap items-center gap-2">
         <ButtonLink href={`/agenda/${b.id}/editar`} variant="secondary">Remarcar ou editar</ButtonLink>
+        <ButtonLink href={`/agenda/${b.id}/cliente`} variant="ghost">Perfil do cliente</ButtonLink>
         {b.phone && <ButtonLink href={waLink(b.phone, `Olá! Aqui é da ${shop.name}, sobre seu horário de ${shortDate(d)} às ${clock(b.starts_at)}.`)} target="_blank" rel="noreferrer" variant="ghost">Chamar no WhatsApp</ButtonLink>}
       </div>}
     </section>

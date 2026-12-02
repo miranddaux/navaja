@@ -8,7 +8,7 @@ import { DefaultWeek, HoursRow, Servicos } from "./forms";
 export default async function Setup() {
   const { db, shop } = await ownShop();
   const [services, hours] = await Promise.all([
-    db.from("agenda_services").select("id,name,minutes,price,active").eq("shop_id", shop.id).order("name").order("id"),
+    db.from("agenda_services").select("id,name,minutes,price,active,style_id").eq("shop_id", shop.id).order("name").order("id"),
     db.from("agenda_hours").select("weekday,opens,closes").eq("shop_id", shop.id).order("weekday"),
   ]);
   if (services.error || hours.error) throw new Error("Falha ao consultar configuração");
@@ -31,7 +31,7 @@ export default async function Setup() {
 
     <section className="flex flex-col gap-4" aria-labelledby="servicos">
       <h2 id="servicos" className="text-h2">Serviços</h2>
-      <Servicos inicial={services.data.map(s => ({ key: s.id, id: s.id, name: s.name, minutes: s.minutes, price: s.price === null ? null : Number(s.price), active: s.active }))} />
+      <Servicos inicial={services.data.map(s => ({ key: s.id, id: s.id, name: s.name, minutes: s.minutes, price: s.price === null ? null : Number(s.price), active: s.active, style_id: s.style_id }))} />
     </section>
 
     <section className="flex flex-col gap-4" aria-labelledby="expediente">

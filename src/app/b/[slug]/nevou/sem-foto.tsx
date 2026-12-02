@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/Button";
+import { Button, ButtonLink } from "@/components/Button";
 import { Field } from "@/components/Field";
 import { CardEstilo } from "@/components/CardEstilo";
 import { CardRosto } from "@/components/CardRosto";
@@ -83,6 +83,7 @@ export default function SemFoto(p: { slug: string; nome: string; precos: Record<
             </CardEstilo>
           ))}
         </ul>
+        <ButtonLink href={`/b/${p.slug}`} variant="secondary" className="w-full">Agendar horário</ButtonLink>
         <p className="text-caption text-text-2">Sugestões pelo formato do rosto. A barbearia confirma o melhor corte na cadeira.</p>
       </div>
     );

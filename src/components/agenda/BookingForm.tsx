@@ -12,14 +12,16 @@ export function BookingForm({
   slug,
   services,
   initialDay,
+  initialService,
   manual = false,
 }: {
   slug: string;
   services: Service[];
   initialDay: string;
+  initialService?: string;
   manual?: boolean;
 }) {
-  const [service, setService] = useState(services[0]?.id ?? "");
+  const [service, setService] = useState(initialService ?? services[0]?.id ?? "");
   const [day, setDay] = useState(initialDay);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
