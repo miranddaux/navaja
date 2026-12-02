@@ -104,3 +104,8 @@ Acesso sem senha (e-mail + código de 6 números): o código **cria a conta na p
 O mesmo `Logo` (navalha + NAVAJA) aparece: no topo do app logado (`AppChrome`), boas-vindas, login, cadastro da barbearia, termos/privacidade, 404 e erro; nas **páginas públicas do cliente** (`/b/*`, `/reserva`) vai no rodapé "Agenda feita com" (`RodapeMarca`, via `layout.tsx` de cada segmento) porque ali o destaque é o nome da barbearia. Nova tela com espaço para logo = usar `Logo`, nunca texto solto.
 ## Catálogo: cortes novos (fotos pendentes)
 `topete`, `undercut`, `americano` e `moicano` já existem em `src/lib/catalog.ts` e nas sugestões por rosto, mas só aparecem no app quando houver `public/catalogo/<id>.jpg` (1080×1080). Faltam também `reflexo-alinhado` e `nevou-topete`.
+
+## Reserva do cliente e dar baixa (fluxo)
+- Cliente não tem conta: o **link privado da reserva** (`/reserva#<token>`, token só no hash) é o acesso dele para ver e cancelar. O app também guarda o token **no aparelho** (`src/lib/minhas-reservas.ts`) e `/b/<slug>` mostra "Seu horário marcado" (`MinhaReserva`) com "Ver ou cancelar". Depois de cancelar, a tela oferece "Avisar a barbearia pelo WhatsApp". O barbeiro não recebe notificação: vê o horário cancelado apagado/riscado na lista do dia.
+- Dar baixa: cartão que já passou (Pendente) mostra **Veio / Faltou** na própria lista (`baixa-rapida.tsx`, 1 toque). Editar, remarcar e cancelar ficam na tela do agendamento (`/agenda/[id]`).
+- Pendente de decisão: janela de cancelamento (hoje o cliente cancela até o horário começar) e aviso automático ao barbeiro (push do PWA).
