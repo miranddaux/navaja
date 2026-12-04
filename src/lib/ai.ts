@@ -53,12 +53,56 @@ async function buscarReferencia(estiloId: string): Promise<{ data: string; mime:
   }
 }
 
+// FLUX Kontext segue melhor instruções curtas e diretas (limite ~512 tokens).
+const MANTER = "Keep the exact same person: same face, facial features, skin tone, expression, eyes, eyebrows, ears, head pose, clothing, background, lighting and framing. Photorealistic, natural hair strands.";
+const PROMPT_FLUX: Record<string, string> = {
+  nevou: `Change only the hair color on the head to icy platinum blonde, almost white, cool tone without yellow. Keep the exact same haircut, length, shape and hair texture. Do not change the beard. ${MANTER}`,
+  "nevou-barba": `Change only the hair color to icy platinum blonde, almost white, cool tone without yellow, on the head hair and on the beard and mustache if present. Do not add a beard if there is none. Keep the exact same haircut, length, shape and hair texture. ${MANTER}`,
+};
+
+async function gerarComFlux(
+  opts: { imagemBase64: string; mimeType: string; estiloNome: string; estiloId?: string },
+  key: string,
+): Promise<{ base64: string; mimeType: string }> {
+  const descricao = ESTILOS.find((e) => e.id === opts.estiloId)?.descricao;
+  const prompt = (opts.estiloId && PROMPT_FLUX[opts.estiloId]) ||
+    `Change only the hairstyle to "${opts.estiloNome}"${descricao ? ` (${descricao})` : ""}. Keep the natural hair texture. ${MANTER}`;
+  const res = await fetch("https://fal.run/fal-ai/flux-pro/kontext", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Key ${key}` },
+    body: JSON.stringify({
+      prompt,
+      image_url: `data:${opts.mimeType};base64,${opts.imagemBase64}`,
+      output_format: "jpeg",
+      num_images: 1,
+      sync_mode: true,
+    }),
+    signal: AbortSignal.timeout(90_000),
+  });
+  if (!res.ok) {
+    let detalhe = "";
+    try { const j = await res.json(); detalhe = String(j?.detail?.[0]?.msg ?? j?.detail ?? j?.error ?? "").slice(0, 180); } catch { /* sem corpo */ }
+    throw new Error(`ia_erro_${res.status}${detalhe ? `: ${detalhe}` : ""}`);
+  }
+  const json = await res.json();
+  const img = json?.images?.[0];
+  const url: string | undefined = img?.url;
+  if (!url) throw new Error("ia_sem_imagem");
+  const m = /^data:([^;]+);base64,(.+)$/.exec(url);
+  if (m) return { base64: m[2], mimeType: m[1] };
+  const r = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+  if (!r.ok) throw new Error("ia_sem_imagem");
+  return { base64: Buffer.from(await r.arrayBuffer()).toString("base64"), mimeType: r.headers.get("content-type") ?? img?.content_type ?? "image/jpeg" };
+}
+
 export async function gerarImagem(opts: {
   imagemBase64: string;
   mimeType: string;
   estiloNome: string;
   estiloId?: string;
 }): Promise<{ base64: string; mimeType: string }> {
+  // Com FAL_KEY no servidor, usa o FLUX Kontext (fal.ai); senão, o Gemini. (04/12/2026: cartão recusado no Google.)
+  if (process.env.FAL_KEY) return gerarComFlux(opts, process.env.FAL_KEY);
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("ia_nao_configurada");
 
