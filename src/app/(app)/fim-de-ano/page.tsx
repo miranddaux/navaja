@@ -55,7 +55,7 @@ async function Catalogo({ searchParams }: { searchParams: PageProps<"/fim-de-ano
     <main className="mx-auto flex w-full max-w-[1120px] flex-col gap-8 px-4 pt-8 md:px-8 md:pt-12">
       <header className="flex flex-col gap-2">
         <h1 className="text-h1">Estilos</h1>
-        <p className="text-body text-text-2">Prova virtual com IA de {barbearia.name}.</p>
+        <p className="text-body text-text-2">{PROVA_IA ? `Prova virtual com IA de ${barbearia.name}.` : `Catálogo de estilos de ${barbearia.name}.`}</p>
       </header>
 
       <Tabs itens={abas} rotulo="Estilos" />
@@ -69,7 +69,7 @@ async function Catalogo({ searchParams }: { searchParams: PageProps<"/fim-de-ano
             <Link href="/fim-de-ano/rosto" className="flex items-center justify-between gap-4 rounded-md border border-line bg-surface-1 p-4 transition hover:border-border-strong active:scale-[0.99]">
               <span className="flex flex-col gap-1">
                 <span className="text-h4">Sugestão por rosto</span>
-                <span className="text-body-sm text-text-2">Cliente na cadeira? Veja os cortes que combinam, pela câmera ou escolhendo o formato.</span>
+                <span className="text-body-sm text-text-2">Cliente na cadeira? Marque rosto, tipo de cabelo e comprimento e veja os cortes que combinam.</span>
               </span>
               <span aria-hidden className="text-text-3">→</span>
             </Link>

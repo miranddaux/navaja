@@ -66,7 +66,7 @@ export default async function Setup() {
 
     <section className="flex flex-col gap-4 border-t border-line pt-8" aria-labelledby="indique">
       <h2 id="indique" className="text-h2">Indique um barbeiro</h2>
-      <p className="text-body text-text-2">Mande seu link para outro barbeiro. Quando ele começar a pagar, você ganha <strong className="font-semibold text-text">1 mês grátis</strong>.</p>
+      <p className="text-body text-text-2">Mande seu link para outros barbeiros. A cada <strong className="font-semibold text-text">3 barbeiros que começarem a pagar</strong>, você ganha <strong className="font-semibold text-text">1 mês grátis</strong>.</p>
       <CopyButton texto={"/?indicacao=" + shop.slug} rotulo="Copiar link de indicação" className="w-full" />
     </section>
 

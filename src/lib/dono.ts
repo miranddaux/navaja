@@ -10,4 +10,5 @@ export type PainelDono = {
 export type AssinaturaDono = {
   id: string; nome: string; slug: string; criada: string; pago_ate: string | null; acesso_ate: string;
   indicado_por: string | null; indicacoes: number;
+  whatsapp: string | null; indicados_pagantes: number; premios: number; agendamentos_30d: number;
 };

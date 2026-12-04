@@ -22,7 +22,10 @@ export function Assinaturas({ lista }: { lista: AssinaturaDono[] }) {
   async function liberar(a: AssinaturaDono, motivo: string) {
     if (!confirm(`Liberar +30 dias para ${a.nome} (${motivo})?`)) return;
     setOcupado(a.id);
-    const { data, error } = await createClient().rpc("dono_liberar", { p_shop: a.id, p_dias: 30 });
+    const db = createClient();
+    const { data, error } = motivo === "pagou"
+      ? await db.rpc("dono_liberar", { p_shop: a.id, p_dias: 30 })
+      : await db.rpc("dono_premiar_indicacao", { p_shop: a.id });
     setOcupado(null);
     if (error) return toast("Não deu para liberar. Tente de novo.", "erro");
     toast(`${a.nome}: liberado até ${dataCurta(new Date(data as string))}.`);
@@ -32,7 +35,7 @@ export function Assinaturas({ lista }: { lista: AssinaturaDono[] }) {
   return (
     <section aria-labelledby="assinaturas" className="flex flex-col gap-4">
       <h2 id="assinaturas" className="text-h2">Assinaturas</h2>
-      <p className="text-body-sm text-text-2">30 dias grátis desde o cadastro. Recebeu o Pix? Toque em “Pagou +30”. Quando um indicado pagar, dê “Indicação +30” para quem indicou.</p>
+      <p className="text-body-sm text-text-2">30 dias grátis desde o cadastro. Recebeu o Pix? Toque em “Pagou +30”. A cada 3 indicados pagantes, aparece “Indicação +30” para quem indicou.</p>
       <ul className="flex flex-col gap-2">
         {lista.map((a) => {
           const s = situacao(a);
@@ -43,16 +46,18 @@ export function Assinaturas({ lista }: { lista: AssinaturaDono[] }) {
                 <p className="text-body-sm text-text-2">
                   <span className={`font-semibold ${s.cor}`}>{s.rotulo}</span> · até {dataCurta(new Date(a.acesso_ate))} · desde {dataCurta(new Date(a.criada))}
                 </p>
-                {(a.indicado_por || a.indicacoes > 0) && (
+                {(
+
                   <p className="text-caption text-text-3">
                     {a.indicado_por && <>Indicado por /b/{a.indicado_por}. </>}
-                    {a.indicacoes > 0 && <>Indicou {a.indicacoes} {a.indicacoes === 1 ? "barbearia" : "barbearias"}.</>}
+                    {a.indicacoes > 0 && <>Indicou {a.indicacoes} ({a.indicados_pagantes} pagando, {a.premios} {a.premios === 1 ? "mês ganho" : "meses ganhos"}). </>}
+                    {a.agendamentos_30d} agendamentos em 30 dias.
                   </p>
                 )}
               </div>
               <div className="flex gap-2">
                 <Button onClick={() => liberar(a, "pagou")} loading={ocupado === a.id} className="flex-1 md:flex-none">Pagou +30</Button>
-                {a.indicacoes > 0 && <Button variant="secondary" onClick={() => liberar(a, "prêmio de indicação")} disabled={ocupado === a.id} className="flex-1 md:flex-none">Indicação +30</Button>}
+                {Math.floor(a.indicados_pagantes / 3) > a.premios && <Button variant="secondary" onClick={() => liberar(a, "prêmio de indicação")} disabled={ocupado === a.id} className="flex-1 md:flex-none">Indicação +30</Button>}
               </div>
             </li>
           );
