@@ -21,6 +21,25 @@ const PROMPT_BASE =
   "the lighting of the original photo, no cartoon or plastic look, no cut-out edges. " +
   "Output a photorealistic image with the same aspect ratio as the original photo.";
 
+// Prompt pronto do "Nevou": SÓ pinta o cabelo de platinado. Corte, comprimento, formato e o resto da foto
+// ficam idênticos, seja qual for a pessoa. (Pedido do Miranda em 04/12/2026: padronizar e sair certo.)
+const SO_COR =
+  "Edit this photo of a real person. This is a HAIR COLOR change only. " +
+  "Do NOT change the haircut: keep exactly the same hair length, shape, volume, parting, hairline, fade and texture " +
+  "(curly, coily, wavy or straight stays the same). Do NOT add or remove hair. " +
+  "Keep EXACTLY the same face, facial features, skin tone and texture, expression, eyes, eyebrows, ears, head pose, clothing, " +
+  "background, lighting and framing. Do not beautify or retouch the skin. " +
+  "The new color must look like real bleached hair in a real photograph: individual strands, natural roots at the scalp, " +
+  "shadows and highlights that follow the original lighting, no wig, helmet, cartoon or plastic look. " +
+  "If the head is shaved or the hair is very short, color the visible stubble the same way. " +
+  "Output a photorealistic image with the same aspect ratio as the original photo.";
+const PLATINADO = "Color: icy platinum blonde, almost white, cool tone, no yellow or orange (the Brazilian 'nevou' look).";
+const PROMPT_FIXO: Record<string, string> = {
+  nevou: `${SO_COR} ${PLATINADO} Apply it to the hair on the head only. Do not change eyebrows or beard.`,
+  "nevou-barba": `${SO_COR} ${PLATINADO} Apply it to the hair on the head AND to the beard and mustache, if the person has them. ` +
+    "If there is no beard, do not create one: color only the head hair. Do not change eyebrows.",
+};
+
 // Foto de referência do estilo (public/catalogo/<id>.jpg). Se não existir, gera só com o texto.
 async function buscarReferencia(estiloId: string): Promise<{ data: string; mime: string } | null> {
   const site = process.env.NEXT_PUBLIC_SITE_URL;
@@ -43,10 +62,14 @@ export async function gerarImagem(opts: {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("ia_nao_configurada");
 
-  const ref = opts.estiloId ? await buscarReferencia(opts.estiloId) : null;
+  // Estilos "só cor" (Nevou): prompt fixo, sem foto de referência, para sair sempre igual em qualquer rosto.
+  const fixo = opts.estiloId ? PROMPT_FIXO[opts.estiloId] : undefined;
+  const ref = !fixo && opts.estiloId ? await buscarReferencia(opts.estiloId) : null;
   const descricao = ESTILOS.find((e) => e.id === opts.estiloId)?.descricao;
   const estilo = `Hairstyle to apply: "${opts.estiloNome}"${descricao ? ` (${descricao})` : ""}.`;
-  const instrucao = ref
+  const instrucao = fixo
+    ? fixo
+    : ref
     ? `${PROMPT_BASE} ${estilo} The SECOND image is ONLY a reference of the haircut and hair color, shown on a mannequin: copy the hairstyle and color only, never its face, skin, pose, lighting or background.`
     : `${PROMPT_BASE} ${estilo}`;
 
