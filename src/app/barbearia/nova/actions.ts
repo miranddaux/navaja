@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
 export type EstadoForm = { erro?: string };
@@ -23,9 +24,13 @@ export async function criarBarbearia(_: EstadoForm, formData: FormData): Promise
   const prefixoFoto = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/barbearia/${user.id}/`;
   const logo_url = foto.startsWith(prefixoFoto) && foto.length < 400 ? foto : null;
 
+  // Indicação: cookie do link ?indicacao=<slug>. O banco descarta se a barbearia não existir ou for a própria.
+  const ind = (await cookies()).get("navaja_ind")?.value ?? "";
+  const indicado_por_slug = /^[a-z0-9-]{3,40}$/.test(ind) && ind !== slug ? ind : null;
+
   const { data: nova, error } = await supabase
     .from("barbershops")
-    .insert({ owner_id: user.id, name, slug, whatsapp: `55${whatsapp}`, logo_url })
+    .insert({ owner_id: user.id, name, slug, whatsapp: `55${whatsapp}`, logo_url, indicado_por_slug })
     .select("id")
     .single();
   if (error || !nova) {

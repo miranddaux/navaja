@@ -5,11 +5,14 @@ import { catalog, logoPublico } from "@/lib/agenda-server";
 import { dayInShop } from "@/lib/agenda";
 import { waLink } from "@/lib/whatsapp";
 import { PROVA_IA } from "@/lib/recursos";
+import { AgendaIndisponivel } from "@/components/AgendaIndisponivel";
+import { barbeariaAtiva } from "@/lib/agenda-server";
 
 export default async function PublicShop({ params, searchParams }: PageProps<"/b/[slug]">) {
   const { slug } = await params;
   const { estilo } = await searchParams;
-  const [shop, logo] = await Promise.all([catalog(slug), logoPublico(slug).catch(() => null)]);
+  const [shop, logo, ativa] = await Promise.all([catalog(slug), logoPublico(slug).catch(() => null), barbeariaAtiva(slug)]);
+  if (!ativa) return <AgendaIndisponivel nome={shop.shop_name} whatsapp={shop.whatsapp} />;
   // Vindo da prova virtual (?estilo=nevou): já seleciona o serviço que o barbeiro ligou a esse estilo.
   const inicial = typeof estilo === "string" ? shop.services.find((s) => s.style_id === estilo)?.id : undefined;
   return <main className="agenda-page max-w-md">

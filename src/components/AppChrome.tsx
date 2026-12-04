@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { sessao } from "@/lib/supabase/server";
 import { AppNavComDono, type NavItem } from "./AppNav";
 import { Logo } from "./Logo";
+import { AssinaturaVencida, AvisoAssinatura } from "./Assinatura";
+import { acessoAte, diasRestantes, venceu } from "@/lib/assinatura";
 
 // Moldura única das telas logadas: cabeçalho e navegação sempre no mesmo lugar ("Sair" fica no fim das Configurações).
 export async function AppChrome({ children }: { children: ReactNode }) {
@@ -10,6 +12,11 @@ export async function AppChrome({ children }: { children: ReactNode }) {
   if (!userId) redirect("/login");
   // Não espera: a checagem de dono corre em paralelo com a página.
   const dono = Promise.resolve(db.rpc("eh_dono")).then((r) => !!r.data, () => false);
+  // Assinatura: 30 dias grátis, depois Pix. Vencido = tela de pagamento (o dono da plataforma nunca é bloqueado).
+  const { data: loja } = await db.from("barbershops").select("name,created_at,pago_ate").eq("owner_id", userId).maybeSingle();
+  const ate = loja ? acessoAte(loja.created_at, loja.pago_ate) : null;
+  const dias = ate ? diasRestantes(ate) : null;
+  const vencido = ate !== null && venceu(ate) && !(await dono);
 
   // Três itens, como no Figma: Agenda é a base; Estilos reúne a prova virtual (catálogo, QR e resultados).
   const itens: NavItem[] = [
@@ -29,7 +36,8 @@ export async function AppChrome({ children }: { children: ReactNode }) {
           <AppNavComDono itens={itens} variante="topo" promessa={dono} />
         </div>
       </header>
-      <div id="conteudo" className="flex-1 pb-[calc(112px+env(safe-area-inset-bottom))] md:pb-12 print:pb-0">{children}</div>
+      {loja && ate && dias !== null && !vencido && <AvisoAssinatura nome={loja.name} dias={dias} ate={ate} />}
+      <div id="conteudo" className="flex-1 pb-[calc(112px+env(safe-area-inset-bottom))] md:pb-12 print:pb-0">{vencido && loja && ate ? <AssinaturaVencida nome={loja.name} ate={ate} /> : children}</div>
       <AppNavComDono itens={itens} variante="base" promessa={dono} />
     </div>
   );

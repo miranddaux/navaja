@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import FluxoNevou from "./fluxo";
 import Vitrine from "./vitrine";
 import { PROVA_IA } from "@/lib/recursos";
+import { AgendaIndisponivel } from "@/components/AgendaIndisponivel";
 
 export default function NevouPage(props: PageProps<"/b/[slug]/nevou">) {
   return (
@@ -16,9 +17,13 @@ export default function NevouPage(props: PageProps<"/b/[slug]/nevou">) {
 async function Conteudo({ params }: { params: PageProps<"/b/[slug]/nevou">["params"] }) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.rpc("barbearia_publica", { p_slug: slug });
+  const [{ data }, ativa] = await Promise.all([
+    supabase.rpc("barbearia_publica", { p_slug: slug }),
+    supabase.rpc("barbearia_ativa", { p_slug: slug }),
+  ]);
   const b = data?.[0];
   if (!b) notFound();
+  if (ativa.data === false) return <AgendaIndisponivel nome={b.name} whatsapp={b.whatsapp} />;
   // Catálogo único: o preço do serviço ligado ao estilo vale mais que a tabela antiga de preços.
   const precos = { ...((b.precos ?? {}) as Record<string, number>) };
   const { data: cat } = await supabase.rpc("agenda_catalog", { p_slug: slug }).maybeSingle<{ services: { style_id: string | null; price: number | string | null }[] }>();

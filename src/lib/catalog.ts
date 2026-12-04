@@ -38,7 +38,7 @@ import fotos from "./fotos-catalogo.json";
 
 /** O app só mostra estilos que já têm foto em public/catalogo (lista gerada no build). */
 // Fotos com manequim CLARO ficam escondidas até existir a versão escura (o escuro destaca a cor do cabelo; Miranda, 04/12/2026).
-const SEM_FOTO_ESCURA = ["nevou-topete", "reflexo-alinhado"];
+const SEM_FOTO_ESCURA: string[] = [];
 export const temFoto = (id: string) => (fotos as string[]).includes(id) && !SEM_FOTO_ESCURA.includes(id);
 
 export type FormatoRosto = "oval" | "quadrado" | "redondo" | "triangular" | "diamante" | "coracao";

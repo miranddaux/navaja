@@ -5,3 +5,9 @@ export type BarbeariaDono = {
 export type PainelDono = {
   teto: number; custo_centavos: number; hoje: number; mes: number; falhas_mes: number; barbearias: BarbeariaDono[];
 };
+
+/** Assinatura de cada barbearia (rpc dono_assinaturas). */
+export type AssinaturaDono = {
+  id: string; nome: string; slug: string; criada: string; pago_ate: string | null; acesso_ate: string;
+  indicado_por: string | null; indicacoes: number;
+};

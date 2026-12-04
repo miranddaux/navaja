@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DonoView } from "@/components/DonoView";
-import type { PainelDono } from "@/lib/dono";
+import type { AssinaturaDono, PainelDono } from "@/lib/dono";
+import { Assinaturas } from "./assinaturas";
 
 export const metadata = { title: "Painel do dono · Navaja" };
 
@@ -18,7 +19,12 @@ async function Dono() {
   const supabase = await createClient();
   const { data: ehDono } = await supabase.rpc("eh_dono");
   if (!ehDono) notFound(); // quem não é dono nem descobre que a página existe
-  const { data, error } = await supabase.rpc("painel_dono");
+  // O painel cresce por seções: cada área nova (assinaturas, suporte, métricas...) vira um componente aqui.
+  const [{ data, error }, assin] = await Promise.all([supabase.rpc("painel_dono"), supabase.rpc("dono_assinaturas")]);
   if (error || !data) throw new Error("Não foi possível carregar o painel do dono.");
-  return <DonoView d={data as PainelDono} />;
+  return (
+    <DonoView d={data as PainelDono}>
+      <Assinaturas lista={(assin.data ?? []) as AssinaturaDono[]} />
+    </DonoView>
+  );
 }

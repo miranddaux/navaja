@@ -5,7 +5,7 @@ import type { PainelDono } from "@/lib/dono";
 
 const card = "rounded-md border border-line bg-surface p-4";
 
-export function DonoView({ d }: { d: PainelDono }) {
+export function DonoView({ d, children }: { d: PainelDono; children?: import("react").ReactNode }) {
   const custoMes = (d.mes * d.custo_centavos) / 100;
   const custoHoje = (d.hoje * d.custo_centavos) / 100;
   const taxaFalha = d.mes + d.falhas_mes > 0 ? Math.round((d.falhas_mes / (d.mes + d.falhas_mes)) * 100) : 0;
@@ -16,6 +16,7 @@ export function DonoView({ d }: { d: PainelDono }) {
         <h1 className="text-h1">Painel do dono</h1>
         <p className="text-body text-text-2">Visão geral da plataforma: barbearias, uso da IA e custo.</p>
       </header>
+      {children}
 
       <section aria-label="Indicadores" className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-2 md:gap-4">

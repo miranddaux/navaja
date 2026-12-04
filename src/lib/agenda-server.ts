@@ -10,7 +10,7 @@ export const ownShop = cache(async () => {
   if (!userId) redirect("/login");
   const { data: shop, error } = await db
     .from("barbershops")
-    .select("id,name,slug,logo_url")
+    .select("id,name,slug,logo_url,created_at,pago_ate")
     .eq("owner_id", userId)
     .maybeSingle();
   if (error) throw new Error("Falha ao consultar barbearia");
@@ -33,4 +33,11 @@ export async function logoPublico(slug: string): Promise<string | null> {
   const db = await createClient();
   const { data } = await db.rpc("barbearia_publica", { p_slug: slug }).maybeSingle<{ logo_url: string | null }>();
   return data?.logo_url ?? null;
+}
+
+/** A agenda pública está liberada (teste de 30 dias ou pagamento em dia)? Em erro, deixa liberado. */
+export async function barbeariaAtiva(slug: string): Promise<boolean> {
+  const db = await createClient();
+  const { data, error } = await db.rpc("barbearia_ativa", { p_slug: slug });
+  return error ? true : data !== false;
 }

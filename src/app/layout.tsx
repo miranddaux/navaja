@@ -4,6 +4,7 @@ import "@fontsource-variable/big-shoulders/wght.css";
 import "./globals.css";
 import { InstallWorker } from "@/components/agenda/InstallWorker";
 import { ToastProvider } from "@/components/Toast";
+import { CapturaIndicacao } from "@/components/CapturaIndicacao";
 
 const cabinet = localFont({
   src: "../fonts/fontshare/CabinetGrotesk-Variable.woff2",
@@ -28,7 +29,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${cabinet.variable} h-full`}>
-      <body className="flex min-h-dvh flex-col"><InstallWorker /><ToastProvider>{children}</ToastProvider></body>
+      <body className="flex min-h-dvh flex-col"><InstallWorker /><CapturaIndicacao /><ToastProvider>{children}</ToastProvider></body>
     </html>
   );
 }
