@@ -4,7 +4,11 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/Button";
 import { useToast } from "@/components/Toast";
 import { createClient } from "@/lib/supabase/client";
-import { dataCurta, diasRestantes } from "@/lib/assinatura";
+import { AVISO_DIAS, dataCurta, diasRestantes } from "@/lib/assinatura";
+import { waLink } from "@/lib/whatsapp";
+
+const PRECO = 29.9;
+const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 import type { AssinaturaDono } from "@/lib/dono";
 
 function situacao(a: AssinaturaDono) {
@@ -32,9 +36,28 @@ export function Assinaturas({ lista }: { lista: AssinaturaDono[] }) {
     router.refresh();
   }
 
+  const ativas = lista.filter((a) => diasRestantes(new Date(a.acesso_ate)) > 0);
+  const pagantes = ativas.filter((a) => a.pago_ate).length;
+  const resumo = [
+    { rotulo: "Pagando", valor: String(pagantes) },
+    { rotulo: "Em teste", valor: String(ativas.length - pagantes) },
+    { rotulo: `Vencem em ${AVISO_DIAS} dias`, valor: String(ativas.filter((a) => diasRestantes(new Date(a.acesso_ate)) <= AVISO_DIAS).length) },
+    { rotulo: "Vencidas", valor: String(lista.length - ativas.length) },
+    { rotulo: "Receita do mês", valor: brl(pagantes * PRECO) },
+    { rotulo: "Agendamentos (30 dias)", valor: String(lista.reduce((t, a) => t + Number(a.agendamentos_30d), 0)) },
+  ];
+
   return (
     <section aria-labelledby="assinaturas" className="flex flex-col gap-4">
       <h2 id="assinaturas" className="text-h2">Assinaturas</h2>
+      <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4">
+        {resumo.map((r) => (
+          <li key={r.rotulo} className="flex flex-col gap-1 rounded-md border border-line bg-surface p-4">
+            <span className="text-caption text-text-2">{r.rotulo}</span>
+            <span className="text-h2 text-text">{r.valor}</span>
+          </li>
+        ))}
+      </ul>
       <p className="text-body-sm text-text-2">30 dias grátis desde o cadastro. Recebeu o Pix? Toque em “Pagou +30”. A cada 3 indicados pagantes, aparece “Indicação +30” para quem indicou.</p>
       <ul className="flex flex-col gap-2">
         {lista.map((a) => {
@@ -55,7 +78,8 @@ export function Assinaturas({ lista }: { lista: AssinaturaDono[] }) {
                   </p>
                 )}
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                {a.whatsapp && <a href={waLink(a.whatsapp, `Oi! Aqui é do Navaja.`)} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-md border border-line bg-surface-3 px-4 text-button text-text hover:bg-surface-4">WhatsApp</a>}
                 <Button onClick={() => liberar(a, "pagou")} loading={ocupado === a.id} className="flex-1 md:flex-none">Pagou +30</Button>
                 {Math.floor(a.indicados_pagantes / 3) > a.premios && <Button variant="secondary" onClick={() => liberar(a, "prêmio de indicação")} disabled={ocupado === a.id} className="flex-1 md:flex-none">Indicação +30</Button>}
               </div>
