@@ -5,6 +5,10 @@ import { ButtonLink } from "@/components/Button";
 import { clock, hourOf, type Booking } from "@/lib/agenda";
 
 const hh = (h: number) => String(h).padStart(2, "0") + ":00";
+// Rótulo acima de cada linha: "11:00 até 11:30" (o atendimento real) ou "12:00 até 13:00" (hora livre).
+const faixa = (h: number, starting: Booking[]) => starting.length
+  ? `${clock(starting[0].starts_at)} até ${clock(starting[starting.length - 1].ends_at)}`
+  : `${hh(h)} até ${hh(h + 1)}`;
 
 // Lista por hora do Figma: rótulo da hora, cartão do cliente ou espaço tracejado "+ Adicionar horário".
 export function DayList({ day, items, opens, closes, isToday, shopName }: {
@@ -29,7 +33,7 @@ export function DayList({ day, items, opens, closes, isToday, shopName }: {
     if (!starting.length && !canceladosAqui.length && covered) continue;
     if (!starting.length && !canceladosAqui.length && isToday && h < nowHour) continue;
     rows.push(<li key={h} className="flex flex-col gap-2">
-      <p className="text-label uppercase tracking-wide text-text-3">{hh(h)}</p>
+      <p className="text-label uppercase tracking-wide text-text-3">{faixa(h, starting)}</p>
       {canceladosAqui.map(b => <Link key={b.id} href={`/agenda/${b.id}`}
         className="flex min-h-14 items-center justify-between gap-2 rounded-sm border border-dashed border-line px-4 py-2 opacity-70 transition hover:opacity-100">
         <span className="flex min-w-0 flex-col">
