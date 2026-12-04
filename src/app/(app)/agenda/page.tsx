@@ -43,7 +43,10 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
     <h1 className="sr-only">Agenda</h1>
     <header className="flex flex-col gap-6">
       <Link href="/configuracao" aria-label={`${shop.name}: abrir configurações`} className="flex items-center gap-4 rounded-md transition active:opacity-80">
-        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xs border border-line bg-surface text-h4 text-text-2">{shop.name.trim()[0]?.toUpperCase()}</span>
+        {shop.logo_url
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={shop.logo_url} alt="" className="size-10 shrink-0 rounded-full border border-line object-cover" />
+          : <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xs border border-line bg-surface text-h4 text-text-2">{shop.name.trim()[0]?.toUpperCase()}</span>}
         <span className="flex min-w-0 flex-col gap-1">
           <span className="truncate text-h3 font-medium">{shop.name}</span>
           <span className="text-body text-text-2">{headerDate(day, today)}</span>

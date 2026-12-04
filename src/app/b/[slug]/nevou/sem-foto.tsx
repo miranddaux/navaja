@@ -17,7 +17,7 @@ const ERROS: Record<string, string> = {
 };
 
 // Caminho sem foto (LGPD): escolhe o formato do rosto, vê sugestões e deixa o contato.
-export default function SemFoto(p: { slug: string; nome: string; precos: Record<string, number>; whatsapp: string | null; onVoltar: () => void }) {
+export default function SemFoto(p: { slug: string; nome: string; precos: Record<string, number>; whatsapp: string | null; onVoltar: () => void; voltarTexto?: string }) {
   const [formato, setFormato] = useState<FormatoRosto | null>(null);
   const [nome, setNome] = useState("");
   const [wpp, setWpp] = useState("");
@@ -123,7 +123,7 @@ export default function SemFoto(p: { slug: string; nome: string; precos: Record<
       <div className="flex flex-col gap-2">
         <Button type="submit" loading={carregando} disabled={!pronto}>Ver sugestões</Button>
         {!pronto && <p className="text-center text-caption text-text-2">Falta: {faltando.join(", ")}.</p>}
-        <Button type="button" variant="ghost" size="md" className="underline underline-offset-4" onClick={p.onVoltar}>Voltar e enviar uma selfie</Button>
+        <Button type="button" variant="ghost" size="md" className="underline underline-offset-4" onClick={p.onVoltar}>{p.voltarTexto ?? "Voltar e enviar uma selfie"}</Button>
       </div>
     </form>
   );

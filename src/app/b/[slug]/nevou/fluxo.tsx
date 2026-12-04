@@ -207,6 +207,23 @@ export default function FluxoNevou(p: { slug: string; nome: string; precos: Reco
 
         <div className="flex flex-col gap-4">
           <p className="text-h3"><span className="mr-3 inline-flex size-6 items-center justify-center rounded-full border border-brand-pressed bg-brand-subtle align-middle text-label text-brand">3</span>Sua selfie</p>
+          {/* Guia de enquadramento: a IA acerta mais com o rosto no centro e o cabelo inteiro aparecendo. */}
+          <div className="flex items-center gap-4 rounded-md border border-line bg-surface p-4">
+            <div aria-hidden className="relative h-24 w-[72px] shrink-0 overflow-hidden rounded-sm bg-surface-3">
+              {previa ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={previa} alt="" className="absolute inset-0 size-full object-cover" />
+              ) : (
+                <svg viewBox="0 0 72 96" className="absolute inset-0 size-full text-text-3"><circle cx="36" cy="40" r="15" fill="currentColor" opacity=".5"/><path d="M12 96c2-18 12-26 24-26s22 8 24 26" fill="currentColor" opacity=".5"/></svg>
+              )}
+              <span className="absolute left-1/2 top-[10%] h-[64%] w-[66%] -translate-x-1/2 rounded-[50%] border-2 border-dashed border-brand" />
+            </div>
+            <ul className="flex flex-col gap-1 text-caption text-text-2">
+              <li><span className="text-text">Rosto no centro</span>, dentro do oval</li>
+              <li>Cabelo inteiro aparecendo, sem boné</li>
+              <li>Olhando para a câmera, com boa luz</li>
+            </ul>
+          </div>
           <label htmlFor="foto" className="flex min-h-[96px] cursor-pointer items-center gap-4 rounded-md border border-dashed border-line bg-surface p-4 transition hover:border-brand">
             {previa ? (
               // eslint-disable-next-line @next/next/no-img-element

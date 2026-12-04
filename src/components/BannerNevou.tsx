@@ -1,3 +1,5 @@
+import { PROVA_IA } from "@/lib/recursos";
+
 // Arte de chamada da Operação Nevou (feita em código: leve, nítida em qualquer tela).
 export function BannerNevou({ nome }: { nome: string }) {
   return (
@@ -19,7 +21,9 @@ export function BannerNevou({ nome }: { nome: string }) {
         <span className="w-fit rounded-full border border-brand-pressed bg-brand px-3 py-1 text-label text-bg">Operação Nevou · Réveillon</span>
         <div className="flex flex-col gap-2">
           <h1 className="text-display">Vai nevar? <span className="text-brand">Veja antes!</span></h1>
-          <p className="text-body text-text-2">Descubra como o platinado fica em você, em 1 minuto, antes de sentar na cadeira da {nome}.</p>
+          <p className="text-body text-text-2">{PROVA_IA
+            ? <>Descubra como o platinado fica em você, em 1 minuto, antes de sentar na cadeira da {nome}.</>
+            : <>Escolha o seu visual de Réveillon antes de sentar na cadeira da {nome}.</>}</p>
         </div>
       </div>
     </section>

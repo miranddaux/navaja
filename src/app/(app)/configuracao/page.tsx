@@ -5,6 +5,7 @@ import { Button, ButtonLink } from "@/components/Button";
 import { ownShop } from "@/lib/agenda-server";
 import { sessao } from "@/lib/supabase/server";
 import { weekdays } from "@/lib/agenda";
+import { acessoAte, dataCurta, diasRestantes, PRECO_FUNDADOR, PIX_CHAVE, PIX_MOSTRA } from "@/lib/assinatura";
 import { DefaultWeek, FotoConfig, HoursRow, Servicos } from "./forms";
 
 export default async function Setup() {
@@ -49,6 +50,24 @@ export default async function Setup() {
         {weekdays.map((_, i) => { const h = hours.data.find(x => x.weekday === i); return <HoursRow shopId={shop.id} key={`${i}-${h?.opens}-${h?.closes}`} weekday={i} hours={h} />; })}
       </ul>
       <p className="text-caption text-text-3">Horário de Brasília. Mudanças valem para novas reservas.</p>
+    </section>
+
+    <section className="flex flex-col gap-4 border-t border-line pt-8" aria-labelledby="plano">
+      <h2 id="plano" className="text-h2">Plano</h2>
+      {(() => { const ate = acessoAte(shop.created_at, shop.pago_ate); const d = diasRestantes(ate); return (
+        <p className="text-body text-text-2">{shop.pago_ate ? "Acesso liberado" : "Teste grátis"} até <strong className="font-semibold text-text">{dataCurta(ate)}</strong>{d > 0 ? ` (faltam ${d} ${d === 1 ? "dia" : "dias"})` : ""}. Depois, plano de fundador: {PRECO_FUNDADOR} por mês, pago no Pix.</p>
+      ); })()}
+      <div className="flex flex-col gap-2 rounded-md border border-line bg-surface p-4">
+        <p className="text-label uppercase tracking-wide text-text-3">Chave Pix (celular)</p>
+        <p className="text-h3 text-text">{PIX_MOSTRA}</p>
+        <CopyButton texto={PIX_CHAVE} rotulo="Copiar chave Pix" className="w-full" />
+      </div>
+    </section>
+
+    <section className="flex flex-col gap-4 border-t border-line pt-8" aria-labelledby="indique">
+      <h2 id="indique" className="text-h2">Indique um barbeiro</h2>
+      <p className="text-body text-text-2">Mande seu link para outros barbeiros. A cada <strong className="font-semibold text-text">3 barbeiros que começarem a pagar</strong>, você ganha <strong className="font-semibold text-text">1 mês grátis</strong>.</p>
+      <CopyButton texto={"/?indicacao=" + shop.slug} rotulo="Copiar link de indicação" className="w-full" />
     </section>
 
     <section className="flex flex-col gap-4 border-t border-line pt-8" aria-labelledby="conta">

@@ -11,6 +11,8 @@ export const ORDEM = [
   "supabase/migrations/20261202000100_cancelamento_2h.sql",
   "supabase/migrations/20261202000200_foto_barbearia.sql",
   "supabase/migrations/20261202000300_foto_barbearia_leitura.sql",
+  "supabase/migrations/20261204000100_assinatura.sql",
+  "supabase/migrations/20261204000200_indicacao_3.sql",
   "supabase/novo-projeto/90-permissoes.sql",
   "supabase/novo-projeto/99-dados-iniciais.sql",
 ];

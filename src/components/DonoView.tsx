@@ -2,10 +2,11 @@ import { ButtonLink } from "./Button";
 import { Progress } from "./Progress";
 import { brl, data } from "@/lib/format";
 import type { PainelDono } from "@/lib/dono";
+import { PROVA_IA } from "@/lib/recursos";
 
 const card = "rounded-md border border-line bg-surface p-4";
 
-export function DonoView({ d }: { d: PainelDono }) {
+export function DonoView({ d, children }: { d: PainelDono; children?: import("react").ReactNode }) {
   const custoMes = (d.mes * d.custo_centavos) / 100;
   const custoHoje = (d.hoje * d.custo_centavos) / 100;
   const taxaFalha = d.mes + d.falhas_mes > 0 ? Math.round((d.falhas_mes / (d.mes + d.falhas_mes)) * 100) : 0;
@@ -14,10 +15,11 @@ export function DonoView({ d }: { d: PainelDono }) {
     <main className="mx-auto flex w-full max-w-[1120px] flex-col gap-10 px-4 pt-8 md:px-8 md:pt-12">
       <header className="flex flex-col gap-2">
         <h1 className="text-h1">Painel do dono</h1>
-        <p className="text-body text-text-2">Visão geral da plataforma: barbearias, uso da IA e custo.</p>
+        <p className="text-body text-text-2">{PROVA_IA ? "Visão geral da plataforma: barbearias, assinaturas, uso da IA e custo." : "Visão geral da plataforma: barbearias, assinaturas e uso."}</p>
       </header>
+      {children}
 
-      <section aria-label="Indicadores" className="flex flex-col gap-4">
+      {PROVA_IA && <section aria-label="Indicadores" className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-2 md:gap-4">
           <div className={`${card} flex flex-col gap-2`}>
             <p className="text-caption text-text-2">Gerações hoje</p>
@@ -29,7 +31,7 @@ export function DonoView({ d }: { d: PainelDono }) {
           <div className={`${card} flex flex-col gap-2`}><p className="text-caption text-text-2">Custo de IA no mês</p><p className="text-h2">{brl(custoMes)}</p><p className="text-caption text-text-2">estimado · {brl(d.custo_centavos / 100)} por imagem</p></div>
           <div className={`${card} flex flex-col gap-2`}><p className="text-caption text-text-2">Falhas no mês</p><p className={`text-h2 ${taxaFalha >= 10 ? "text-error" : ""}`}>{d.falhas_mes}</p><p className="text-caption text-text-2">{taxaFalha}% das tentativas</p></div>
         </div>
-      </section>
+      </section>}
 
       <section aria-labelledby="barbearias" className="flex flex-col gap-4">
         <h2 id="barbearias" className="text-h2">Barbearias ({d.barbearias.length})</h2>
