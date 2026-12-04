@@ -210,5 +210,7 @@ export function Servicos({ shopId, inicial }: { shopId: string; inicial: Service
 /* ───────── Foto da barbearia (aparece na página do cliente) ───────── */
 
 export function FotoConfig({ shopId, inicial }: { shopId: string; inicial: string | null }) {
-  return <FotoBarbearia inicial={inicial} aoSalvar={async url => (await saveLogo(shopId, url)).ok} />;
+  const router = useRouter();
+  // Depois de salvar, atualiza as telas (topo da agenda, página pública) sem precisar recarregar.
+  return <FotoBarbearia inicial={inicial} aoSalvar={async url => { const ok = (await saveLogo(shopId, url)).ok; if (ok) router.refresh(); return ok; }} />;
 }
