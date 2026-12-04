@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/Button";
-import { BannerNevou } from "@/components/BannerNevou";
 import { CardEstilo } from "@/components/CardEstilo";
 import SemFoto from "./sem-foto";
 import { ESTILOS, temFoto } from "@/lib/catalog";
@@ -17,7 +16,6 @@ export default function Vitrine(p: { slug: string; nome: string; precos: Record<
 
   return (
     <main className="mx-auto flex w-full max-w-[448px] flex-1 flex-col gap-8 px-4 pb-12 pt-8 sm:max-w-3xl">
-      <BannerNevou nome={p.nome} />
       {porRosto ? (
         <SemFoto slug={p.slug} nome={p.nome} precos={p.precos} whatsapp={p.whatsapp} onVoltar={() => setPorRosto(false)} voltarTexto="Voltar para os estilos" />
       ) : (
