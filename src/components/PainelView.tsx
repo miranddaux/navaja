@@ -86,7 +86,7 @@ export function PainelView(p: PainelProps) {
           <div className={`${card} flex flex-col gap-4`}>
             <p className="text-h4">Ainda ninguém escaneou</p>
             <ol className="flex list-decimal flex-col gap-2 pl-6 text-body text-text-2">
-              <li>Peça para um cliente escanear o QR e ver o Nevou no rosto dele.</li>
+              <li>Peça para um cliente escanear o QR e escolher o estilo do Nevou.</li>
               <li>O nome e o WhatsApp dele aparecem aqui.</li>
             </ol>
           </div>

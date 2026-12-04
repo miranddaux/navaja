@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { ESTILOS } from "@/lib/catalog";
 import { gerarImagem, hashEntrada } from "@/lib/ai";
+import { PROVA_IA } from "@/lib/recursos";
 
 // Rota PÚBLICA (cliente do QR, sem login). As travas ficam no banco.
 const MAX_BASE64 = 6_000_000;
@@ -19,6 +20,7 @@ const ERROS: Record<string, [number, string]> = {
 };
 
 export async function POST(request: Request) {
+  if (!PROVA_IA) return NextResponse.json({ erro: "Prova virtual desligada por enquanto." }, { status: 503 });
   const body = await request.json().catch(() => null);
   const estilo = ESTILOS.find((e) => e.id === body?.styleId);
   const { slug, nome, whatsapp, consentimento, imagem, mimeType } = body ?? {};

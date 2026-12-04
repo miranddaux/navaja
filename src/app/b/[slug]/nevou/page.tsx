@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import FluxoNevou from "./fluxo";
+import Vitrine from "./vitrine";
+import { PROVA_IA } from "@/lib/recursos";
 
 export default function NevouPage(props: PageProps<"/b/[slug]/nevou">) {
   return (
@@ -21,5 +23,6 @@ async function Conteudo({ params }: { params: PageProps<"/b/[slug]/nevou">["para
   const precos = { ...((b.precos ?? {}) as Record<string, number>) };
   const { data: cat } = await supabase.rpc("agenda_catalog", { p_slug: slug }).maybeSingle<{ services: { style_id: string | null; price: number | string | null }[] }>();
   for (const s of cat?.services ?? []) if (s.style_id && s.price != null) precos[s.style_id] = Number(s.price);
+  if (!PROVA_IA) return <Vitrine slug={slug} nome={b.name} precos={precos} whatsapp={b.whatsapp} />;
   return <FluxoNevou slug={slug} nome={b.name} precos={precos} whatsapp={b.whatsapp} />;
 }

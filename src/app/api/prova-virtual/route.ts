@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { ESTILOS } from "@/lib/catalog";
 import { gerarImagem, hashEntrada } from "@/lib/ai";
+import { PROVA_IA } from "@/lib/recursos";
 
 const MAX_BASE64 = 6_000_000; // ~4,5 MB de foto
 const TIPOS = ["image/jpeg", "image/png", "image/webp"];
@@ -16,6 +17,7 @@ const ERROS: Record<string, [number, string]> = {
 };
 
 export async function POST(request: Request) {
+  if (!PROVA_IA) return NextResponse.json({ erro: "Prova virtual desligada por enquanto." }, { status: 503 });
   const supabase = await createClient();
 
   // 1. Login

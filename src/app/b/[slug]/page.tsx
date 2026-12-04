@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/Button";
 import { catalog, logoPublico } from "@/lib/agenda-server";
 import { dayInShop } from "@/lib/agenda";
 import { waLink } from "@/lib/whatsapp";
+import { PROVA_IA } from "@/lib/recursos";
 
 export default async function PublicShop({ params, searchParams }: PageProps<"/b/[slug]">) {
   const { slug } = await params;
@@ -22,7 +23,7 @@ export default async function PublicShop({ params, searchParams }: PageProps<"/b
     <MinhaReserva slug={slug} />
     <a className="flex flex-col gap-1 rounded-md border border-line bg-surface-1 p-4 transition hover:border-border-strong" href={`/b/${slug}/nevou`}>
       <span className="text-h4 text-text">Em dúvida no corte?</span>
-      <span className="text-body-sm text-text-2">Veja como fica em você antes de agendar →</span>
+      <span className="text-body-sm text-text-2">{PROVA_IA ? "Veja como fica em você antes de agendar →" : "Veja os estilos do Réveillon antes de agendar →"}</span>
     </a>
     <BookingForm slug={slug} services={shop.services} initialDay={dayInShop()} initialService={inicial} />
     {shop.whatsapp && <div className="flex justify-center"><ButtonLink href={waLink(shop.whatsapp)} variant="ghost" rel="noreferrer" target="_blank">Falar com a barbearia</ButtonLink></div>}
